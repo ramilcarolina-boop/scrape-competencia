@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de conexión — abrir con doble clic</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; color: #0F1E3A; max-width: 860px; margin: 32px auto; padding: 0 16px; }
+  h1 { color: #5B4BDB; font-size: 24px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  input { width: 100%; padding: 8px; font: inherit; border: 1px solid #c9c6e8; border-radius: 6px; box-sizing: border-box; }
+  button { margin-top: 16px; padding: 10px 20px; font: inherit; font-weight: 600; background: #14A3F6; color: #0F1E3A; border: 0; border-radius: 6px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #5B4BDB; outline-offset: 2px; }
+  .row { padding: 10px 12px; margin: 8px 0; border-radius: 6px; background: #ECEAFD; }
+  .ok::before { content: "OK  "; font-weight: 700; }
+  .fail { background: #ffe3dc; }
+  .fail::before { content: "FALLA  "; font-weight: 700; }
+  .imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+  .imgs figure { margin: 0; background: #ECEAFD; border-radius: 6px; padding: 8px; font-size: 14px; }
+  .imgs img { width: 100%; height: 140px; object-fit: cover; border-radius: 4px; background: #fff; }
+  small { color: rgba(15, 30, 58, .7); }
+</style>
+</head>
+<body>
+<h1>Prueba de conexión</h1>
+<p><small>Abrí este archivo con doble clic (dirección <code>file:///…</code>). Las keys no se guardan: solo se usan para esta prueba.</small></p>
+<p><small>Origen de esta página: <b id="origin"></b></small></p>
+
+<label for="apify">Apify API Token</label>
+<input id="apify" type="password" autocomplete="off">
+<label for="anth">Anthropic API Key <small>(opcional: si queda vacío se prueba con una key falsa y debería responder 401, lo que igual confirma que el navegador puede hablar con Anthropic)</small></label>
+<input id="anth" type="password" autocomplete="off">
+<button id="go">Probar</button>
+
+<div id="out"></div>
+
+<h2>Imágenes</h2>
+<p><small>Se cargan solas al abrir. Los links de Instagram y Facebook vencen en unos días; si todas fallan, avisá y genero links nuevos.</small></p>
+<div class="imgs" id="imgs"></div>
+
+<script>
+const IG = "https://scontent-muc2-1.cdninstagram.com/v/t51.82787-15/912006138_18651817327028506_8727127509229363407_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDAzNDgwMTk3MTMzNzIzODU0OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA1Ni5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=ueJh7ntSKNcQ7kNvwEFfevF&_nc_oc=AdpFHFCMj2G1pVnR__pBkzJGaTM_TMrShXdfBJ8sPGP9s2WBHIBPp8g6mR1-duK6ajeFDHjAI06YS6mda5aafIZR&_nc_zt=23&_nc_ht=scontent-muc2-1.cdninstagram.com&_nc_gid=Md9V58zwSR4jFBq44n9Zzg&_nc_ss=70789&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQV0LNoQYCTVYE9GJCwLyaa33JvBpgJ2s_BAuEAJk5YRTQ&oe=6B13FF98";
+const AD = "https://scontent-dfw6-1.xx.fbcdn.net/v/t39.35426-6/656014704_970355322596617_6346842987955084977_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=VXUfsijDdzcQ7kNvwHLFfXr&_nc_oc=AdrDp5Oe-rf9W8J3IUxZOEdJFUOzgx5I2K-_SZo-VxC0_NM__OdZCMl-ngZgPEhIJvg&_nc_zt=14&_nc_ht=scontent-dfw6-1.xx&_nc_gid=B5bX_cUqy2qwblRRXnxl7g&_nc_ss=70389&oh=00_AQWDQHEitlrGOB6FkXeJSf63wfUecLHdieu4evgM7I04Iw&oe=6B140BDE";
+const proxy = u => "https://images.weserv.nl/?url=" + encodeURIComponent(u.replace(/^https?:\/\//, ""));
+
+document.getElementById("origin").textContent = location.protocol === "file:" ? "file:// (doble clic) ✔" : location.origin;
+
+const out = document.getElementById("out");
+function row(ok, text) {
+  const d = document.createElement("div");
+  d.className = "row " + (ok ? "ok" : "fail");
+  d.textContent = text;
+  out.appendChild(d);
+}
+
+document.getElementById("go").onclick = async () => {
+  out.innerHTML = "";
+  const apify = document.getElementById("apify").value.trim();
+  const anth = document.getElementById("anth").value.trim() || "sk-ant-key-falsa-para-prueba";
+
+  if (!apify) row(false, "Apify: falta el token");
+  else {
+    try {
+      const r = await fetch("https://api.apify.com/v2/users/me", { headers: { Authorization: "Bearer " + apify } });
+      const j = await r.json();
+      row(r.ok, r.ok ? `Apify responde desde el navegador (usuario ${j.data.username}, plan ${j.data.plan && j.data.plan.id})` : `Apify respondió ${r.status}: ${j.error && j.error.message}`);
+    } catch (e) {
+      row(false, "Apify bloqueado por el navegador (CORS o red): " + e.message);
+    }
+  }
+
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": anth,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 5, messages: [{ role: "user", content: "Respondé solo: ok" }] })
+    });
+    const j = await r.json();
+    if (r.ok) row(true, "Anthropic responde y la key funciona");
+    else if (r.status === 401) row(true, "Anthropic responde desde el navegador (la key es falsa o inválida: 401, esperado si dejaste el campo vacío)");
+    else row(false, `Anthropic respondió ${r.status}: ${j.error && j.error.message}`);
+  } catch (e) {
+    row(false, "Anthropic bloqueado por el navegador (CORS o red): " + e.message);
+  }
+};
+
+const imgs = [
+  ["Instagram directo", IG],
+  ["Instagram vía proxy", proxy(IG)],
+  ["Anuncio directo", AD],
+  ["Anuncio vía proxy", proxy(AD)]
+];
+const box = document.getElementById("imgs");
+for (const [label, src] of imgs) {
+  const f = document.createElement("figure");
+  const img = document.createElement("img");
+  img.referrerPolicy = "no-referrer";
+  img.alt = label;
+  const cap = document.createElement("figcaption");
+  cap.textContent = label + ": cargando…";
+  img.onload = () => cap.textContent = label + ": OK";
+  img.onerror = () => cap.textContent = label + ": FALLA";
+  img.src = src;
+  f.append(img, cap);
+  box.appendChild(f);
+}
+</script>
+</body>
+</html>

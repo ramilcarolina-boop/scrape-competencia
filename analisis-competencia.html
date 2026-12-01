@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análisis de competencia · Gaia Leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --gaia-azul:    #14A3F6;  /* principal: botones, acentos, barras de gráficos */
+  --gaia-coral:   #FF7A59;  /* secundario cálido: badges ("Probado"), alertas, destacados */
+  --gaia-violeta: #5B4BDB;  /* secundario: títulos, links, pestaña activa */
+  --gaia-lavanda: #ECEAFD;  /* fondo claro de secciones y cards */
+  --gaia-tinta:   #0F1E3A;  /* texto principal y fondo oscuro */
+  --blanco:       #FFFFFF;
+
+  --tinta-70: rgba(15, 30, 58, .7);
+  --tinta-12: rgba(15, 30, 58, .12);
+  --borde: #DAD6F7;
+  --gris-c3: #8A94A6;
+  --radio: 14px;
+  --sombra: 0 1px 2px rgba(15,30,58,.06), 0 4px 16px rgba(15,30,58,.06);
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body { margin: 0; font-family: "Outfit", system-ui, sans-serif; font-weight: 400; color: var(--gaia-tinta); background: var(--blanco); line-height: 1.5; }
+h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; margin: 0 0 .5em; color: var(--gaia-violeta); }
+h1 { font-size: 1.7rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; } h4 { font-size: .95rem; color: var(--gaia-tinta); }
+a { color: var(--gaia-violeta); font-weight: 500; }
+p { margin: 0 0 .6em; }
+small, .muted { color: var(--tinta-70); }
+:focus-visible { outline: 2px solid var(--gaia-violeta); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Header (tinta) */
+header.top { background: var(--gaia-tinta); color: var(--blanco); }
+header.top .wrap { display: flex; align-items: center; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand b { font-size: 1.15rem; font-weight: 700; color: var(--blanco); }
+.brand span { color: var(--gaia-azul); font-weight: 600; }
+.brand em { font-style: normal; color: rgba(255,255,255,.75); font-size: .85rem; }
+header.top .btn-ghost { color: var(--blanco); border-color: rgba(255,255,255,.35); }
+header.top .btn-ghost:hover { background: rgba(255,255,255,.08); }
+
+/* Botones */
+button { font: inherit; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: .9rem; }
+.btn-primary { background: var(--gaia-azul); color: var(--gaia-tinta); }
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn-big { padding: 14px 28px; font-size: 1rem; letter-spacing: .02em; }
+.btn-ghost { background: transparent; color: var(--gaia-tinta); border: 1.5px solid var(--borde); }
+.btn-ghost:hover { background: var(--gaia-lavanda); }
+.btn-coral { background: var(--gaia-coral); color: var(--gaia-tinta); }
+.btn-violeta { background: var(--gaia-violeta); color: var(--blanco); }
+.btn-sm { padding: 6px 12px; font-size: .8rem; border-radius: 8px; }
+.icon-btn { width: 42px; height: 42px; justify-content: center; padding: 0; font-size: 1.1rem; }
+
+/* Banner */
+.banner { background: var(--gaia-coral); color: var(--gaia-tinta); }
+.banner .wrap { padding-top: 10px; padding-bottom: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-weight: 500; }
+.banner button { background: var(--gaia-tinta); color: var(--blanco); }
+
+/* Secciones */
+.section { padding: 32px 0; }
+.section-lav { background: var(--gaia-lavanda); }
+.card { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; box-shadow: var(--sombra); }
+.card-lav { background: var(--gaia-lavanda); border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; }
+.grid { display: grid; gap: 16px; }
+.g-accounts { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.g-3 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.g-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+@media (max-width: 520px) { .g-2 { grid-template-columns: 1fr; } }
+
+/* Formulario */
+.acc-card { border-top: 6px solid var(--acc); }
+.acc-card h3 { display: flex; align-items: center; gap: 8px; color: var(--gaia-tinta); }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--acc); display: inline-block; flex: none; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-weight: 600; font-size: .85rem; margin-bottom: 4px; }
+.field label small { font-weight: 400; }
+input[type=text], input[type=url], input[type=password], select { width: 100%; font: inherit; font-size: .9rem; padding: 9px 12px; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--blanco); color: var(--gaia-tinta); }
+input::placeholder { color: rgba(15,30,58,.45); }
+input.invalid { border-color: var(--gaia-coral); background: #FFF4F0; }
+.row-inline { display: flex; gap: 8px; }
+.row-inline > :first-child { flex: 1; }
+.row-inline select { width: auto; }
+.err-msg { font-size: .8rem; color: var(--gaia-tinta); background: #FFE6DE; border-left: 4px solid var(--gaia-coral); padding: 6px 10px; border-radius: 6px; margin-top: 6px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: end; margin-top: 20px; }
+.checks { display: flex; gap: 10px; flex-wrap: wrap; }
+.check { display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--blanco); cursor: pointer; font-size: .85rem; font-weight: 500; }
+.check input { accent-color: var(--gaia-violeta); width: 18px; height: 18px; }
+.cost { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.cost-box { font-size: .9rem; }
+.cost-box b { font-size: 1.1rem; }
+
+/* Carga (tinta) */
+#loading { background: var(--gaia-tinta); color: var(--blanco); min-height: 70vh; padding: 48px 0; }
+#loading h2 { color: var(--blanco); }
+.progress { height: 12px; background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden; margin: 18px 0 8px; }
+.progress > div { height: 100%; width: 0; background: var(--gaia-azul); border-radius: 99px; transition: width .5s ease; }
+.stages { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 10px; }
+.stages li { display: flex; gap: 12px; align-items: center; color: rgba(255,255,255,.6); }
+.stages li .st { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; flex: none; }
+.stages li.run { color: var(--blanco); font-weight: 600; }
+.stages li.run .st { border-color: var(--gaia-azul); border-top-color: transparent; animation: spin 1s linear infinite; }
+.stages li.done { color: var(--blanco); }
+.stages li.done .st { background: var(--gaia-azul); border-color: var(--gaia-azul); color: var(--gaia-tinta); }
+.stages li.skip .st::after { content: "–"; }
+.stages li.fail .st { background: var(--gaia-coral); border-color: var(--gaia-coral); color: var(--gaia-tinta); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.load-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: rgba(255,255,255,.75); font-size: .85rem; }
+.load-meta b { color: var(--gaia-azul); }
+#loadDetail { color: rgba(255,255,255,.75); font-size: .85rem; min-height: 1.4em; }
+.load-log { margin-top: 12px; font-size: .78rem; color: rgba(255,255,255,.6); }
+.load-log div::before { content: "· "; color: var(--gaia-coral); }
+
+/* Resultados */
+.res-head { display: flex; gap: 12px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; }
+.res-head p { margin: 0; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--borde); margin-bottom: 24px; overflow-x: auto; }
+.tabs button { background: none; border: 0; padding: 12px 18px; font-weight: 600; color: var(--tinta-70); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; font-size: .9rem; }
+.tabs button[aria-selected=true] { color: var(--gaia-violeta); border-bottom-color: var(--gaia-violeta); }
+.notice { background: var(--gaia-lavanda); border-left: 4px solid var(--gaia-violeta); padding: 12px 16px; border-radius: 8px; font-size: .85rem; margin-bottom: 16px; }
+.notice.warn { border-left-color: var(--gaia-coral); background: #FFF1EC; }
+
+.kpi-card { border-top: 6px solid var(--acc); }
+.kpi-card h3 { color: var(--gaia-tinta); display: flex; gap: 8px; align-items: center; }
+.kpi-list { display: grid; gap: 10px; margin: 0; }
+.kpi-list dt { font-size: .75rem; color: var(--tinta-70); text-transform: uppercase; letter-spacing: .04em; }
+.kpi-list dd { margin: 0; font-weight: 600; font-size: 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-block; background: var(--gaia-lavanda); color: var(--gaia-tinta); border-radius: 99px; padding: 3px 10px; font-size: .75rem; font-weight: 500; }
+.chip-w { background: var(--blanco); border: 1px solid var(--borde); }
+.badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; padding: 3px 8px; font-size: .72rem; font-weight: 700; color: var(--gaia-tinta); }
+.b-azul { background: var(--gaia-azul); }
+.b-coral { background: var(--gaia-coral); }
+.b-lav { background: var(--gaia-lavanda); font-weight: 600; }
+.b-tinta { background: var(--gaia-tinta); color: var(--blanco); }
+
+/* Tabla comparativa */
+.table-wrap { overflow-x: auto; border: 1px solid var(--borde); border-radius: var(--radio); }
+table.cmp { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 640px; font-size: .85rem; }
+table.cmp th, table.cmp td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--borde); vertical-align: top; background: var(--blanco); }
+table.cmp thead th { background: var(--gaia-lavanda); font-weight: 700; }
+table.cmp thead th .dot { margin-right: 6px; }
+table.cmp th:first-child, table.cmp td:first-child { position: sticky; left: 0; z-index: 1; font-weight: 600; min-width: 170px; box-shadow: 1px 0 0 var(--borde); }
+table.cmp thead th:first-child { background: var(--gaia-lavanda); z-index: 2; }
+table.cmp tr:last-child td { border-bottom: 0; }
+
+/* Gráficos */
+.chart-row { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; margin-bottom: 10px; font-size: .85rem; }
+.chart-row .lbl { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { display: flex; align-items: center; gap: 8px; }
+.bar { height: 22px; border-radius: 6px; background: var(--acc); min-width: 3px; }
+.bar-val { font-weight: 600; font-size: .8rem; white-space: nowrap; }
+.stack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--gaia-lavanda); }
+.stack > div { height: 100%; background: var(--acc); }
+.stack-txt { font-size: .75rem; color: var(--tinta-70); margin-top: 3px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .75rem; color: var(--tinta-70); margin-bottom: 12px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: var(--gaia-tinta); vertical-align: -2px; margin-right: 4px; }
+.heat { display: grid; grid-template-columns: 34px repeat(8, 1fr); gap: 3px; font-size: .65rem; }
+.heat .hc { aspect-ratio: 1.6; border-radius: 3px; background: var(--gaia-lavanda); position: relative; }
+.heat .hc span { position: absolute; inset: 0; border-radius: 3px; background: var(--acc); }
+.heat .hl { color: var(--tinta-70); display: flex; align-items: center; }
+.heat .hh { color: var(--tinta-70); text-align: center; }
+.heats { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.heats h4 { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 520px) { .chart-row { grid-template-columns: 96px 1fr; } }
+
+/* Por competidor */
+.acc-section { border-top: 6px solid var(--acc); margin-bottom: 28px; }
+.acc-head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--gaia-lavanda); flex: none; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; border: 3px solid var(--acc); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.acc-head h2 { margin: 0; color: var(--gaia-tinta); }
+.net-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { background: var(--gaia-lavanda); border-radius: 10px; padding: 10px 12px; }
+.stat b { display: block; font-size: 1.05rem; }
+.stat small { font-size: .72rem; }
+.posts-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 10px; }
+.posts-head select { width: auto; }
+.posts-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.post { border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; background: var(--blanco); display: flex; flex-direction: column; }
+.thumb { position: relative; aspect-ratio: 1; background: var(--gaia-lavanda); overflow: hidden; }
+.thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .tag { position: absolute; top: 8px; left: 8px; }
+.ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; background: linear-gradient(135deg, var(--gaia-lavanda), #fff); }
+.ph-acc { background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 35%, #fff), var(--gaia-lavanda)); }
+.post-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; font-size: .8rem; }
+.post-body .cap { color: var(--gaia-tinta); }
+.post-meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--tinta-70); font-size: .75rem; margin-top: auto; }
+.cols-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 18px; }
+.mini-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .85rem; }
+.mini-list li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--borde); padding-bottom: 4px; }
+.dest-bar { height: 8px; border-radius: 4px; background: var(--acc); margin-top: 3px; }
+
+/* Anuncios */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.fbtn { border: 1.5px solid var(--borde); background: var(--blanco); border-radius: 99px; padding: 6px 12px; cursor: pointer; font-size: .8rem; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; color: var(--gaia-tinta); }
+.fbtn[aria-pressed=true] { background: var(--gaia-tinta); color: var(--blanco); border-color: var(--gaia-tinta); }
+.ads-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.ad { border: 1px solid var(--borde); border-top: 5px solid var(--acc); border-radius: 12px; overflow: hidden; background: var(--blanco); display: flex; flex-direction: column; }
+.ad .thumb { aspect-ratio: 1.2; }
+.ad-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: .82rem; flex: 1; }
+.ad-acc { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: .8rem; }
+.ad-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.ad-text { white-space: pre-wrap; word-break: break-word; }
+.ad-foot { margin-top: auto; display: grid; gap: 4px; color: var(--tinta-70); font-size: .75rem; border-top: 1px solid var(--borde); padding-top: 8px; }
+.ad-foot b { color: var(--gaia-tinta); }
+details summary { cursor: pointer; color: var(--gaia-violeta); font-weight: 600; font-size: .8rem; }
+details .alt { margin-top: 6px; padding: 8px; background: var(--gaia-lavanda); border-radius: 8px; white-space: pre-wrap; }
+.acc-strip { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-bottom: 16px; }
+.acc-strip .card { padding: 14px; border-left: 6px solid var(--acc); }
+
+/* Insights */
+.ins-section { margin-bottom: 26px; }
+.ins-section ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+.ins-section li { padding-left: 4px; }
+.cite { display: inline-block; background: var(--gaia-lavanda); color: var(--gaia-violeta); border-radius: 6px; padding: 0 6px; font-size: .75rem; font-weight: 700; text-decoration: none; border: 1px solid var(--borde); }
+.cite:hover { background: var(--gaia-violeta); color: var(--blanco); }
+.plan-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.plan-card { border-left: 6px solid var(--gaia-azul); }
+.plan-card dl { margin: 8px 0 0; display: grid; gap: 6px; font-size: .85rem; }
+.plan-card dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-70); }
+.plan-card dd { margin: 0; }
+
+/* Modales */
+.modal { position: fixed; inset: 0; background: rgba(15,30,58,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.modal-box { background: var(--blanco); border-radius: 16px; max-width: 620px; width: 100%; max-height: 92vh; overflow: auto; padding: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal-box h2 { margin-bottom: 8px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
+.test-out { margin-top: 12px; font-size: .85rem; display: grid; gap: 6px; }
+.test-out div { padding: 8px 10px; border-radius: 8px; background: var(--gaia-lavanda); }
+.test-out .bad { background: #FFE6DE; }
+.cand { display: flex; gap: 12px; align-items: center; border: 1.5px solid var(--borde); border-radius: 12px; padding: 10px 12px; cursor: pointer; margin-bottom: 8px; }
+.cand:has(input:checked) { border-color: var(--gaia-violeta); background: var(--gaia-lavanda); }
+.cand input { accent-color: var(--gaia-violeta); width: 18px; height: 18px; }
+.cand .avatar { width: 48px; height: 48px; border-width: 2px; --acc: var(--borde); }
+.cand-info { flex: 1; font-size: .85rem; }
+.cand-info b { font-size: .95rem; }
+.hist-item { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--borde); padding: 10px 0; flex-wrap: wrap; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--gaia-tinta); color: var(--blanco); padding: 12px 20px; border-radius: 10px; z-index: 60; font-size: .9rem; max-width: 90vw; }
+footer { padding: 24px 0 40px; color: var(--tinta-70); font-size: .75rem; }
+@media (max-width: 640px) {
+  html { font-size: 16px; }
+  .modal-box { padding: 18px; }
+}
+@media print { header.top, .banner, .toolbar, .tabs { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>Gaia <span>Leads</span></b><em>Análisis de competencia</em></div>
+    <button class="btn btn-ghost btn-sm" id="btnHistory" type="button">Historial</button>
+    <button class="btn btn-ghost btn-sm" id="btnDemo" type="button">Ver ejemplo</button>
+    <button class="btn btn-ghost icon-btn" id="btnSettings" type="button" aria-label="Configuración de API keys" title="Configuración">⚙️</button>
+  </div>
+</header>
+
+<div class="banner hidden" id="keysBanner" role="status">
+  <div class="wrap">
+    <span id="keysBannerText">Falta configurar tus API keys de Apify y Anthropic para analizar cuentas reales.</span>
+    <button class="btn btn-sm" type="button" data-open-settings>Configurar</button>
+  </div>
+</div>
+
+<!-- ============ FORMULARIO ============ -->
+<main id="viewForm">
+  <section class="section section-lav">
+    <div class="wrap">
+      <h1>¿A quién analizamos?</h1>
+      <p class="muted">Pegá las URLs de cada cuenta. Todos los campos son opcionales, pero cada cuenta que completes necesita al menos una URL. Si no cargás Facebook, buscamos la página de anuncios a partir de Instagram.</p>
+      <form id="form" novalidate>
+        <div class="grid g-accounts" id="accCards"></div>
+        <div class="opts">
+          <div class="field">
+            <label for="fClient">Cliente <small>(aparece en la portada del PDF)</small></label>
+            <input type="text" id="fClient" placeholder="Nombre del cliente">
+          </div>
+          <div class="field">
+            <label for="fDays">Período de análisis</label>
+            <select id="fDays">
+              <option value="7">Últimos 7 días</option>
+              <option value="14">Últimos 14 días</option>
+              <option value="30" selected>Últimos 30 días</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fAdLimit">Anuncios por competidor</label>
+            <select id="fAdLimit">
+              <option value="30" selected>30 anuncios</option>
+              <option value="50">50 anuncios</option>
+              <option value="100">100 anuncios</option>
+              <option value="all">Todos los activos</option>
+            </select>
+          </div>
+          <div class="field">
+            <span style="display:block;font-weight:600;font-size:.85rem;margin-bottom:4px">Qué analizar</span>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="fPosts" checked> Posts de Instagram</label>
+              <label class="check"><input type="checkbox" id="fAds" checked> Anuncios en Meta Ads</label>
+            </div>
+          </div>
+        </div>
+        <div id="formError" class="err-msg hidden" role="alert"></div>
+        <div class="cost card">
+          <div class="cost-box" id="costBox" aria-live="polite"></div>
+          <button class="btn btn-primary btn-big" type="submit" id="btnAnalyze">ANALIZAR COMPETENCIA</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ============ CARGA ============ -->
+<section id="loading" class="hidden" aria-live="polite">
+  <div class="wrap" style="max-width:760px">
+    <h2>Analizando la competencia…</h2>
+    <p style="color:rgba(255,255,255,.75)">Suele tardar 2–4 min. Podés dejar esta pestaña abierta y volver.</p>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><div id="progBar"></div></div>
+    <div class="load-meta"><span id="loadElapsed">0:00</span><span>Costo Apify hasta ahora: <b id="loadCost">USD 0,00</b></span></div>
+    <ul class="stages" id="stages"></ul>
+    <div id="loadDetail"></div>
+    <div class="load-log" id="loadLog"></div>
+    <button class="btn btn-coral" type="button" id="btnCancel" style="margin-top:20px">Cancelar</button>
+  </div>
+</section>
+
+<!-- ============ RESULTADOS ============ -->
+<section id="viewResults" class="section hidden">
+  <div class="wrap">
+    <div class="res-head">
+      <div>
+        <h1 id="resTitle">Análisis de competencia</h1>
+        <p class="muted" id="resSub"></p>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-primary" type="button" id="btnPdf">Descargar reporte</button>
+        <button class="btn btn-ghost" type="button" id="btnCopy">Copiar insights</button>
+        <button class="btn btn-ghost" type="button" id="btnNew">Nuevo análisis</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" aria-selected="true" aria-controls="tab-resumen" data-tab="resumen">Resumen ejecutivo</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-cuentas" data-tab="cuentas">Por competidor</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-anuncios" data-tab="anuncios">Anuncios activos</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-insights" data-tab="insights">Insights y recomendaciones</button>
+    </div>
+    <div role="tabpanel" id="tab-resumen"></div>
+    <div role="tabpanel" id="tab-cuentas" class="hidden"></div>
+    <div role="tabpanel" id="tab-anuncios" class="hidden"></div>
+    <div role="tabpanel" id="tab-insights" class="hidden"></div>
+  </div>
+</section>
+
+<footer><div class="wrap">Gaia Leads · Datos públicos de Instagram y de la Biblioteca de Anuncios de Meta, extraídos con Apify. Insights generados con Claude.</div></footer>
+
+<!-- ============ MODAL CONFIGURACIÓN ============ -->
+<div class="modal hidden" id="mSettings" role="dialog" aria-modal="true" aria-labelledby="mSettingsT">
+  <div class="modal-box">
+    <h2 id="mSettingsT">Configuración</h2>
+    <div class="notice">Las keys quedan guardadas <b>solo en este navegador</b> (localStorage). Se guardan en base64, que <b>no es cifrado</b>: no uses esta herramienta en una computadora compartida y borrá las keys si dejás de usarla.</div>
+    <div class="field"><label for="kApify">Apify API Token</label><input type="password" id="kApify" autocomplete="off" placeholder="apify_api_…"></div>
+    <div class="field"><label for="kAnth">Anthropic API Key</label><input type="password" id="kAnth" autocomplete="off" placeholder="sk-ant-…"></div>
+    <div class="test-out" id="testOut"></div>
+    <p class="muted" style="font-size:.8rem;margin-top:12px" id="linksInfo"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" type="button" id="btnForgetLinks">Olvidar páginas vinculadas</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="btnClearKeys">Borrar keys</button>
+      <button class="btn btn-ghost" type="button" id="btnTest">Probar conexión</button>
+      <button class="btn btn-ghost" type="button" data-close>Cerrar</button>
+      <button class="btn btn-primary" type="button" id="btnSaveKeys">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL ¿ES ESTA PÁGINA? ============ -->
+<div class="modal hidden" id="mPage" role="dialog" aria-modal="true" aria-labelledby="mPageT">
+  <div class="modal-box">
+    <h2 id="mPageT">¿Es esta página?</h2>
+    <div id="mPageBody"></div>
+    <div class="field" style="margin-top:14px">
+      <label for="mPageManual">¿No es ninguna? Pegá la URL de la página de Facebook o de la Biblioteca de Anuncios</label>
+      <input type="url" id="mPageManual" placeholder="https://www.facebook.com/nombre-de-la-pagina">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="mPageSkip">Omitir anuncios de esta cuenta</button>
+      <button class="btn btn-primary" type="button" id="mPageOk">Usar esta página</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL HISTORIAL ============ -->
+<div class="modal hidden" id="mHistory" role="dialog" aria-modal="true" aria-labelledby="mHistoryT">
+  <div class="modal-box">
+    <h2 id="mHistoryT">Análisis guardados</h2>
+    <p class="muted" style="font-size:.85rem">Se guardan los últimos 10 en este navegador. Reabrirlos no vuelve a scrapear. Las imágenes de Instagram y Facebook vencen a los pocos días, así que en análisis viejos pueden no verse.</p>
+    <div id="histList"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close>Cerrar</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   CONFIGURACIÓN
+   ===================================================================== */
+const CFG = {
+  CLAUDE_MODEL: "claude-sonnet-5-5",
+  CLAUDE_MAX_TOKENS: 6000,
+  IG_ACTOR: "apify~instagram-scraper",
+  ADS_ACTOR: "apify~facebook-ads-scraper",
+  PRICE_IG: 0.0027,     // USD por resultado (plan FREE de Apify)
+  PRICE_AD: 0.0058,     // USD por anuncio con apify~facebook-ads-scraper (se usa para encontrar la página y su ID)
+  // Descarga de anuncios por ID de página. apify~facebook-ads-scraper dejó de traer los anuncios de algunas páginas
+  // (ej. Universidad Austral, ID 161477200565998: informa 112 activos en AR pero devuelve 0); este actor sí los trae.
+  ADS_LIST_ACTOR: "curious_coder~facebook-ads-library-scraper",
+  PRICE_AD_LIST: 0.00075, // USD por anuncio (plan FREE) + USD 0,00005 por corrida
+  ADS_LIST_MIN: 10,       // el actor exige pedir al menos 10 resultados
+  ADS_ALL_CAP: 1000,      // tope de seguridad para "Todos los activos"
+  IG_POSTS_LIMIT: 50,
+  DISCOVERY_SEARCH_LIMIT: 30,
+  RUN_TIMEOUT_MS: 10 * 60 * 1000,
+  POLL_MS: 5000,
+  HISTORY_MAX: 10,
+  MAX_CONCURRENT: 4      // plan FREE de Apify: máximo 5 corridas a la vez
+};
+const SLOTS = [
+  { key: "mi", label: "Mi cuenta", hex: "#14A3F6", css: "var(--gaia-azul)", mine: true },
+  { key: "c1", label: "Competidor 1", hex: "#5B4BDB", css: "var(--gaia-violeta)" },
+  { key: "c2", label: "Competidor 2", hex: "#FF7A59", css: "var(--gaia-coral)" },
+  { key: "c3", label: "Competidor 3", hex: "#8A94A6", css: "var(--gris-c3)" }
+];
+const COUNTRIES = [["ALL", "Todos"], ["AR", "Argentina"], ["MX", "México"], ["SV", "El Salvador"], ["PY", "Paraguay"], ["ES", "España"]];
+const FINAL_STATES = ["SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT", "TIMING-OUT", "ABORTING"];
+const LINK_HUBS = new Set(["linktr.ee", "linkin.bio", "bio.link", "beacons.ai", "bit.ly", "wa.me", "whatsapp.com", "instagram.com", "facebook.com", "lnk.bio", "taplink.cc", "linkbio.co", "campsite.bio", "tiktok.com", "youtube.com", "google.com", "forms.gle"]);
+const DAYS_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const DAYS_ES_LONG = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+const HOUR_BLOCKS = ["0–3", "3–6", "6–9", "9–12", "12–15", "15–18", "18–21", "21–24"];
+const FORMAT_ICON = { Reel: "🎬", Carrusel: "🗂️", Imagen: "🖼️", Video: "🎬", Dinámico: "🧩" };
+const STOP = new Set(("a al algo algun alguna algunas alguno algunos ante antes aqui aquí acá asi así aun bien cada como cómo con contra cual cuál cuando cuándo de del desde donde dónde durante e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está estas estás este esto estos estoy estar están fue fueron ha han hasta hay la las le les lo los mas más me mi mí mis mucho muchos muy nada ni no nos nosotros nuestra nuestras nuestro nuestros o os otra otras otro otros para pero poco por porque que qué quien quién se sea ser si sí sin sobre son su sus también tan te tenemos tener tiene tienen todo todos toda todas tu tú tus un una uno unos unas usted vos y ya yo link bio aqui hoy vez ahora solo sólo cómo qué sus esto eso mismo hace hacer cada más menos todo vamos vas van tiene the and for you with this that your are from our can will more para link.in clic click acá desde cuenta").split(/\s+/));
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = new Intl.NumberFormat("es-AR");
+const fmtN = n => (n == null || isNaN(n)) ? "–" : nf.format(Math.round(n));
+const fmtPct = (x, d = 2) => (x == null || isNaN(x)) ? "–" : (x * 100).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%";
+const fmtShare = x => (x == null || isNaN(x)) ? "–" : Math.round(x * 100) + "%";
+const fmtX = m => (m == null || isNaN(m)) ? "–" : m.toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "x";
+const fmtUsd = n => "USD " + (n || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = ms => ms ? new Date(ms).toLocaleDateString("es-AR", { day: "2-digit", month: "short", year: "numeric" }) : "–";
+const fmtDateShort = ms => ms ? new Date(ms).toLocaleDateString("es-AR", { day: "2-digit", month: "short" }) : "–";
+const trunc = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
+const mean = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+const uniq = arr => [...new Set(arr)];
+const pluralize = (n, s, p) => `${fmtN(n)} ${n === 1 ? s : (p || s + "s")}`;
+function quantile(arr, q) { if (!arr.length) return null; const s = [...arr].sort((a, b) => a - b); const pos = (s.length - 1) * q; const lo = Math.floor(pos), hi = Math.ceil(pos); return s[lo] + (s[hi] - s[lo]) * (pos - lo); }
+function toMs(v) { if (v == null || v === "") return null; if (typeof v === "number") return v < 1e12 ? v * 1000 : v; const n = Number(v); if (!isNaN(n)) return n < 1e12 ? n * 1000 : n; const d = Date.parse(v); return isNaN(d) ? null : d; }
+function hostOf(u) { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; } }
+function baseDomain(h) {
+  if (!h) return "";
+  const p = h.split(".");
+  if (p.length >= 3 && p[p.length - 1].length === 2 && ["com", "edu", "org", "gob", "gov", "net", "co", "ac", "mil", "int"].includes(p[p.length - 2])) return p.slice(-3).join(".");
+  return p.slice(-2).join(".");
+}
+function igUsername(u) {
+  const m = String(u || "").match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+  if (!m) return "";
+  const n = m[1].toLowerCase();
+  return ["p", "reel", "reels", "stories", "explore", "tv", "accounts"].includes(n) ? "" : n;
+}
+// URL canónica de un perfil: minúsculas, sin "/" final y sin parámetros (?igsh=…, ?hl=…).
+const igUrl = user => user ? `https://www.instagram.com/${String(user).toLowerCase()}` : "";
+const normIgUrl = u => igUrl(igUsername(u));
+function parseFb(u) {
+  u = String(u || "").trim(); if (!u) return null;
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  let url; try { url = new URL(u); } catch { return { invalid: true }; }
+  if (!/(^|\.)facebook\.com$/i.test(url.hostname) && !/(^|\.)fb\.com$/i.test(url.hostname)) return { invalid: true };
+  if (url.pathname.startsWith("/ads/library")) {
+    return { kind: "library", url: url.toString(), pageId: url.searchParams.get("view_all_page_id") || null };
+  }
+  if (url.pathname.startsWith("/profile.php")) {
+    const id = url.searchParams.get("id"); return { kind: "page", url: `https://www.facebook.com/profile.php?id=${id}`, pageId: null };
+  }
+  const seg = url.pathname.split("/").filter(Boolean);
+  if (!seg.length) return { invalid: true };
+  const slug = seg[0] === "pg" && seg[1] ? seg[1] : seg[0];
+  return { kind: "page", url: `https://www.facebook.com/${slug}`, pageId: /^\d{6,}$/.test(slug) ? slug : null };
+}
+/* IDs de página de Facebook cargados a mano. Acepta números sueltos separados por coma/espacio/salto de línea,
+   o URLs que traigan el ID (view_all_page_id=… o profile.php?id=…). */
+function parsePageIds(str) {
+  const ids = [], invalid = [];
+  for (const tok of String(str || "").split(/[\s,;]+/).filter(Boolean)) {
+    const m = tok.match(/view_all_page_id=(\d+)/) || tok.match(/profile\.php\?id=(\d+)/) || tok.match(/^(\d{5,20})$/);
+    if (m) ids.push(m[1]); else invalid.push(tok);
+  }
+  return { ids: uniq(ids), invalid };
+}
+const normName = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+// IDs conocidos por institución (clave = nombre normalizado; se usa si el nombre de la card lo contiene).
+const UA_PAGES = [{ id: "161477200565998", label: "Facultad de Ingeniería" }];
+const PAGE_ID_PRESETS = {
+  "universidad austral": UA_PAGES,
+  "austral": UA_PAGES,
+  "ua": UA_PAGES
+};
+function knownPageIds(name) {
+  const n = normName(name); if (!n) return null;
+  const all = { ...LS.get("gaia_page_ids", {}), ...PAGE_ID_PRESETS }; // los presets fijos ganan a lo guardado
+  const key = Object.keys(all).filter(k => n === k || (" " + n + " ").includes(" " + k + " ")).sort((x, y) => y.length - x.length)[0];
+  return key ? all[key] : null;
+}
+// IDs fijos (presets) que siempre se consultan si el nombre de la card coincide, aunque el campo tenga otro ID.
+function PRESET_KEYS_MATCH(name) {
+  const n = normName(name); if (!n) return null;
+  const key = Object.keys(PAGE_ID_PRESETS).filter(k => n === k || (" " + n + " ").includes(" " + k + " ")).sort((x, y) => y.length - x.length)[0];
+  return key ? PAGE_ID_PRESETS[key] : null;
+}
+// IDs que se consultan para una card: los del campo + los presets fijos; si no hay ninguno, los guardados para ese nombre.
+function effectivePageIds(c) {
+  const preset = (PRESET_KEYS_MATCH(c.name) || []).map(k => k.id);
+  return c.pageIdsParsed.ids.length || preset.length ? uniq([...c.pageIdsParsed.ids, ...preset]) : (knownPageIds(c.name) || []).map(k => k.id);
+}
+function rememberPageIds(name, pages) {
+  const n = normName(name); if (!n || !pages.length) return;
+  const saved = LS.get("gaia_page_ids", {});
+  saved[n] = pages.map(p => ({ id: p.pageId, label: p.label || p.name || "" }));
+  LS.set("gaia_page_ids", saved);
+}
+function libraryUrlForPage(pageId, country) {
+  return `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${country || "ALL"}&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id=${encodeURIComponent(pageId)}`;
+}
+function searchUrl(q, country) {
+  return `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${country || "ALL"}&is_targeted_country=false&media_type=all&q=${encodeURIComponent(q)}&search_type=keyword_unordered`;
+}
+function ensureLibraryParams(u, country) {
+  try {
+    const url = new URL(u);
+    if (!url.searchParams.get("active_status")) url.searchParams.set("active_status", "active");
+    if (!url.searchParams.get("ad_type")) url.searchParams.set("ad_type", "all");
+    if (country && country !== "ALL") url.searchParams.set("country", country);
+    else if (!url.searchParams.get("country")) url.searchParams.set("country", "ALL");
+    if (url.searchParams.get("q") && !url.searchParams.get("search_type")) url.searchParams.set("search_type", "keyword_unordered");
+    return url.toString();
+  } catch { return u; }
+}
+const proxyImg = src => "https://images.weserv.nl/?url=" + encodeURIComponent(src);
+function imgHTML(src, icon, extraClass = "") {
+  if (!src) return `<div class="ph ph-acc ${extraClass}" aria-hidden="true">${icon || "🖼️"}</div>`;
+  return `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-proxy="${esc(proxyImg(src))}" data-ph="${esc(icon || "🖼️")}" onerror="imgErr(this)">`;
+}
+function imgErr(el) {
+  if (!el.dataset.tried) { el.dataset.tried = "1"; el.src = el.dataset.proxy; return; }
+  const d = document.createElement("div"); d.className = "ph ph-acc"; d.textContent = el.dataset.ph || "🖼️"; d.setAttribute("aria-hidden", "true");
+  el.replaceWith(d);
+}
+window.imgErr = imgErr;
+function toast(msg, ms = 3500) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const b64e = s => s ? btoa(unescape(encodeURIComponent(s))) : "";
+const b64d = s => { try { return s ? decodeURIComponent(escape(atob(s))) : ""; } catch { return ""; } };
+const cleanKey = s => String(s || "").replace(/[\s\u200B-\u200D\uFEFF"'`]/g, "");
+function getKeys() { const k = LS.get("gaia_keys", {}); return { apify: cleanKey(b64d(k.apify)), anthropic: cleanKey(b64d(k.anthropic)) }; }
+function setKeys(apify, anthropic) { LS.set("gaia_keys", { apify: b64e(cleanKey(apify)), anthropic: b64e(cleanKey(anthropic)) }); }
+class CancelError extends Error { constructor() { super("Análisis cancelado"); this.cancel = true; } }
+
+/* =====================================================================
+   FORMULARIO
+   ===================================================================== */
+function buildForm() {
+  const box = $("#accCards");
+  box.innerHTML = SLOTS.map((s, i) => `
+    <fieldset class="card acc-card" style="--acc:${s.css};margin:0" data-slot="${i}">
+      <h3><span class="dot"></span>${s.label}${s.mine ? ' <small>(opcional, para compararte)</small>' : i === 1 ? "" : " <small>(opcional)</small>"}</h3>
+      <div class="field"><label for="n${i}">Nombre</label><input type="text" id="n${i}" data-f="name" placeholder="${s.mine ? "Tu marca" : "Ej.: Academia X"}"></div>
+      <div class="field"><label for="ig${i}">Instagram</label><input type="url" id="ig${i}" data-f="ig" placeholder="https://www.instagram.com/nombreusuario/"></div>
+      <div class="field"><label for="fb${i}">Facebook <small>(página o Biblioteca de Anuncios)</small></label>
+        <div class="row-inline"><input type="url" id="fb${i}" data-f="fb" placeholder="https://www.facebook.com/pagina">
+        <select id="co${i}" data-f="country" aria-label="País de los anuncios">${COUNTRIES.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+      </div>
+      <div class="field"><label for="pid${i}">IDs de página de Facebook <small>(opcional · tienen prioridad)</small></label>
+        <input type="text" id="pid${i}" data-f="pageIds" inputmode="numeric" placeholder="Ej.: 161477200565998, 123456789" aria-describedby="pidh${i}">
+        <small id="pidh${i}" data-hint style="display:block;font-size:.72rem;margin-top:3px">Uno o más, separados por coma. Están en la URL de la Biblioteca de anuncios: <code>view_all_page_id=…</code></small></div>
+      <div class="field" style="margin-bottom:0"><label for="li${i}">LinkedIn <small>(página de empresa · próximamente)</small></label><input type="url" id="li${i}" data-f="li" placeholder="https://www.linkedin.com/company/empresa/"></div>
+      <div class="err-msg hidden" data-err></div>
+    </fieldset>`).join("");
+  const saved = LS.get("gaia_form", null);
+  if (saved) {
+    saved.cards?.forEach((c, i) => { const fs = box.children[i]; if (!fs) return; for (const k of ["name", "ig", "fb", "country", "pageIds", "li"]) { const el = $(`[data-f=${k}]`, fs); if (el && c[k] != null) el.value = c[k]; } });
+    if (saved.client != null) $("#fClient").value = saved.client;
+    if (saved.days) $("#fDays").value = saved.days;
+    if (saved.adLimit) $("#fAdLimit").value = saved.adLimit;
+    if (saved.doPosts != null) $("#fPosts").checked = saved.doPosts;
+    if (saved.doAds != null) $("#fAds").checked = saved.doAds;
+  }
+  // Si el nombre coincide con una institución con IDs conocidos y el campo de IDs está vacío, se completa solo.
+  $$("#accCards fieldset").forEach(fs => {
+    const nameEl = $("[data-f=name]", fs);
+    nameEl.addEventListener("change", () => fillKnownIds(fs));
+    fillKnownIds(fs);
+  });
+  $("#form").addEventListener("input", onFormChange);
+  $("#form").addEventListener("change", onFormChange);
+  $("#form").addEventListener("submit", e => { e.preventDefault(); startAnalysis(); });
+  updateCost();
+}
+function fillKnownIds(fs) {
+  const idsEl = $("[data-f=pageIds]", fs);
+  if (idsEl.value.trim()) return;
+  const known = knownPageIds($("[data-f=name]", fs).value);
+  if (!known?.length) return;
+  idsEl.value = known.map(k => k.id).join(", ");
+  $("[data-hint]", fs).textContent = "Completado con los IDs guardados para esta institución: " + known.map(k => `${k.label || "página"} (${k.id})`).join(", ") + ". Podés editarlos.";
+  onFormChange();
+}
+function onFormChange() {
+  const f = readForm();
+  LS.set("gaia_form", { cards: f.raw, client: f.client, days: f.days, adLimit: f.adLimit, doPosts: f.doPosts, doAds: f.doAds });
+  updateCost();
+}
+function readForm() {
+  const raw = [], cards = [];
+  $$("#accCards fieldset").forEach((fs, i) => {
+    const v = k => ($(`[data-f=${k}]`, fs).value || "").trim();
+    const r = { name: v("name"), ig: v("ig"), fb: v("fb"), country: v("country") || "ALL", pageIds: v("pageIds"), li: v("li") };
+    raw.push(r);
+    const has = r.name || r.ig || r.fb || r.pageIds || r.li;
+    if (has) cards.push({ ...r, slotIndex: i, igUser: igUsername(r.ig), fbParsed: parseFb(r.fb), pageIdsParsed: parsePageIds(r.pageIds) });
+  });
+  return {
+    raw, cards,
+    client: $("#fClient").value.trim(),
+    days: Number($("#fDays").value),
+    adLimit: $("#fAdLimit").value,
+    doPosts: $("#fPosts").checked,
+    doAds: $("#fAds").checked
+  };
+}
+function validateForm(f) {
+  let ok = true;
+  $$("#accCards [data-err]").forEach(e => { e.classList.add("hidden"); e.textContent = ""; });
+  $$("#accCards input").forEach(e => e.classList.remove("invalid"));
+  const errs = [];
+  const seenIg = {};
+  for (const c of f.cards) {
+    const fs = $$("#accCards fieldset")[c.slotIndex];
+    const msgs = [];
+    if (c.igUser) {
+      if (seenIg[c.igUser] != null) { msgs.push(`@${c.igUser} ya está cargada en ${SLOTS[seenIg[c.igUser]].label}. Cada cuenta de Instagram puede ir en una sola card.`); $("[data-f=ig]", fs).classList.add("invalid"); }
+      else seenIg[c.igUser] = c.slotIndex;
+    }
+    if (!c.ig && !c.fb && !c.li && !c.pageIdsParsed.ids.length) msgs.push("Agregá al menos una URL (Instagram, Facebook o LinkedIn) o un ID de página de Facebook.");
+    if (c.pageIdsParsed.invalid.length) { msgs.push(`Estos IDs de página no son válidos: ${c.pageIdsParsed.invalid.join(", ")}. Tienen que ser solo números.`); $("[data-f=pageIds]", fs).classList.add("invalid"); }
+    if (c.ig && !c.igUser) { msgs.push("La URL de Instagram no parece un perfil (ej.: https://www.instagram.com/usuario/)."); $("[data-f=ig]", fs).classList.add("invalid"); }
+    if (c.fb && (!c.fbParsed || c.fbParsed.invalid)) { msgs.push("La URL de Facebook no es válida."); $("[data-f=fb]", fs).classList.add("invalid"); }
+    if (c.li && !/linkedin\.com\//i.test(c.li)) { msgs.push("La URL de LinkedIn no es válida."); $("[data-f=li]", fs).classList.add("invalid"); }
+    if (msgs.length) { ok = false; const e = $("[data-err]", fs); e.textContent = msgs.join(" "); e.classList.remove("hidden"); }
+  }
+  if (!f.cards.some(c => c.slotIndex > 0)) { ok = false; errs.push("Completá al menos un competidor."); }
+  if (!f.doPosts && !f.doAds) { ok = false; errs.push("Elegí qué analizar: posts, anuncios o ambos."); }
+  const fe = $("#formError");
+  if (errs.length) { fe.textContent = errs.join(" "); fe.classList.remove("hidden"); } else fe.classList.add("hidden");
+  return ok;
+}
+function estimateCost(f) {
+  const links = LS.get("gaia_fb_links", {});
+  let hi = 0, igHi = 0, adsHi = 0, discovery = 0, unknownAll = false;
+  for (const c of f.cards) {
+    if (f.doPosts && c.igUser) igHi += CFG.IG_POSTS_LIMIT * CFG.PRICE_IG;
+    const fbOk = c.fbParsed && !c.fbParsed.invalid;
+    const nIds = effectivePageIds(c).length;
+    if (f.doAds && (nIds || fbOk || c.igUser)) {
+      if (!nIds && !fbOk && !links[c.igUser]) { discovery += (3 + 1 + CFG.DISCOVERY_SEARCH_LIMIT) * CFG.PRICE_AD; if (!f.doPosts) igHi += CFG.PRICE_IG; }
+      if (!nIds && fbOk && !c.fbParsed.pageId) adsHi += CFG.PRICE_AD; // leer el ID de la página desde su URL
+      const pages = nIds || 1;
+      if (f.adLimit === "all") unknownAll = true;
+      else adsHi += pages * (Math.max(CFG.ADS_LIST_MIN, Math.ceil(Number(f.adLimit) / pages)) * CFG.PRICE_AD_LIST + 0.00005);
+    }
+  }
+  hi = igHi + adsHi + discovery;
+  return { hi, igHi, adsHi, discovery, unknownAll };
+}
+function updateCost() {
+  const f = readForm(); const e = estimateCost(f);
+  const parts = [];
+  if (e.igHi) parts.push(`Instagram hasta ${fmtUsd(e.igHi)}`);
+  if (e.adsHi) parts.push(`anuncios hasta ${fmtUsd(e.adsHi)}`);
+  if (e.discovery) parts.push(`buscar páginas de Facebook hasta ${fmtUsd(e.discovery)} (solo la primera vez)`);
+  $("#costBox").innerHTML = f.cards.length
+    ? `Costo estimado en Apify: <b>hasta ${fmtUsd(e.hi)}${e.unknownAll ? " + anuncios" : ""}</b><br><small>${parts.join(" · ") || "–"}${e.unknownAll ? ` · Con “Todos”, el costo depende de cuántos anuncios tenga cada página: ${fmtUsd(100 * CFG.PRICE_AD_LIST)} cada 100.` : ""} El plan gratis de Apify trae USD 5 por mes. Claude se cobra aparte en tu cuenta de Anthropic.</small>`
+    : `<small>Completá al menos un competidor para ver el costo estimado.</small>`;
+}
+
+/* =====================================================================
+   APIFY
+   ===================================================================== */
+let RUN = null;
+async function apifyFetch(path, opts = {}) {
+  const { apify } = getKeys();
+  const headers = { Authorization: "Bearer " + apify };
+  if (opts.body) headers["Content-Type"] = "application/json";
+  let r;
+  try { r = await fetch("https://api.apify.com/v2" + path, { ...opts, headers, signal: RUN?.controller.signal }); }
+  catch (e) { if (RUN?.cancelled) throw new CancelError(); throw new Error("No se pudo conectar con Apify: " + e.message); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) {
+    const msg = j?.error?.message || `Apify respondió ${r.status}`;
+    if (r.status === 401) throw new Error("El token de Apify no es válido. Revisalo en ⚙️.");
+    if (r.status === 402 || /credit|usage|limit/i.test(msg)) throw new Error("Apify: " + msg + " (¿se terminaron los créditos del mes?)");
+    throw new Error("Apify: " + msg);
+  }
+  return j;
+}
+function abortRun(id) {
+  const { apify } = getKeys();
+  return fetch(`https://api.apify.com/v2/actor-runs/${id}/abort`, { method: "POST", headers: { Authorization: "Bearer " + apify } }).catch(() => {});
+}
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+// El plan FREE de Apify permite 5 corridas simultáneas: se encolan para no pasar de CFG.MAX_CONCURRENT.
+const APIFY_SLOTS = { used: 0, queue: [] };
+async function acquireSlot() {
+  if (APIFY_SLOTS.used < CFG.MAX_CONCURRENT) { APIFY_SLOTS.used++; return; }
+  await new Promise(res => APIFY_SLOTS.queue.push(res));
+}
+function releaseSlot() {
+  const next = APIFY_SLOTS.queue.shift();
+  if (next) next(); else APIFY_SLOTS.used--;
+}
+// Corridas que quedaron vivas de intentos anteriores ocupan lugares del límite de Apify: se cancelan al empezar.
+async function abortLeftoverRuns() {
+  try {
+    const ids = [];
+    for (const act of [CFG.IG_ACTOR, CFG.ADS_ACTOR]) { const j = await apifyFetch(`/acts/${act}`); if (j?.data?.id) ids.push(j.data.id); }
+    for (const st of ["RUNNING", "READY"]) {
+      const j = await apifyFetch(`/actor-runs?status=${st}&limit=100&desc=1`);
+      for (const run of j?.data?.items || []) if (ids.includes(run.actId)) { await abortRun(run.id); logLoad(`Cancelé un proceso de Apify que había quedado abierto de un intento anterior.`); }
+    }
+  } catch (e) { if (RUN.cancelled) throw e; }
+}
+async function runActor(actor, input, label, opts = {}) {
+  if (RUN.cancelled) throw new CancelError();
+  await acquireSlot();
+  try { return await runActorNow(actor, input, label, opts); } finally { releaseSlot(); }
+}
+async function runActorNow(actor, input, label, opts = {}) {
+  if (RUN.cancelled) throw new CancelError();
+  let start;
+  const qs = opts.maxItems ? `?maxItems=${opts.maxItems}` : "";
+  for (let intento = 0; ; intento++) {
+    try { start = await apifyFetch(`/acts/${actor}/runs${qs}`, { method: "POST", body: JSON.stringify(input) }); break; }
+    catch (e) {
+      // Si Apify está al límite de corridas simultáneas, esperamos y reintentamos en vez de fallar.
+      if (!/concurrent/i.test(e.message) || intento >= 12) throw e;
+      logLoad(`${label}: Apify está al límite de procesos simultáneos, espero 15 s y reintento…`);
+      await sleep(15000);
+      if (RUN.cancelled) throw new CancelError();
+    }
+  }
+  let run = start.data;
+  RUN.active.add(run.id);
+  logLoad(`${label}: iniciado`);
+  const t0 = Date.now();
+  try {
+    while (!FINAL_STATES.includes(run.status)) {
+      if (RUN.cancelled) throw new CancelError();
+      if (Date.now() - t0 > CFG.RUN_TIMEOUT_MS) {
+        await abortRun(run.id);
+        throw new Error(`${label}: superó los 10 minutos y se canceló para no seguir gastando créditos.`);
+      }
+      await sleep(CFG.POLL_MS);
+      if (RUN.cancelled) throw new CancelError();
+      run = (await apifyFetch(`/actor-runs/${run.id}`)).data;
+    }
+  } finally { RUN.active.delete(run.id); }
+  RUN.cost += Number(run.usageTotalUsd || 0);
+  $("#loadCost").textContent = fmtUsd(RUN.cost);
+  if (run.status !== "SUCCEEDED") throw new Error(`${label}: el proceso terminó en estado ${run.status}${run.statusMessage ? " (" + run.statusMessage + ")" : ""}.`);
+  const items = await apifyFetch(`/actor-runs/${run.id}/dataset/items?clean=true&format=json`);
+  logLoad(`${label}: ${Array.isArray(items) ? items.length : 0} resultados`);
+  return Array.isArray(items) ? items : [];
+}
+function parseTotal(items) {
+  const it = items?.[0] || {};
+  const res = Array.isArray(it.results) ? it.results : null;
+  // El actor ahora informa el total en la raíz (totalCount) aunque `results` venga vacío: la raíz manda.
+  let total = it.totalCount ?? res?.[0]?.totalCount ?? (res && !res.length ? 0 : null);
+  return {
+    total,
+    pageId: it.pageInfo?.page?.id || res?.[0]?.pageId || res?.[0]?.pageID || null,
+    name: it.pageInfo?.page?.name || res?.[0]?.pageName || null,
+    pic: res?.[0]?.snapshot?.pageProfilePictureUrl || null,
+    error: it.error || null
+  };
+}
+
+/* =====================================================================
+   NORMALIZACIÓN
+   ===================================================================== */
+function normProfile(m) {
+  if (!m) return null;
+  const ext = uniq([m.externalUrl, ...(m.externalUrls || []).map(x => typeof x === "string" ? x : x?.url)].filter(Boolean));
+  return {
+    username: (m.username || "").toLowerCase(), fullName: m.fullName || "", followers: m.followersCount ?? null,
+    bio: m.biography || "", externalUrls: ext, pic: m.profilePicUrlHD || m.profilePicUrl || "",
+    isPrivate: !!m.private, verified: !!m.verified, postsCount: m.postsCount ?? null
+  };
+}
+function postFormat(it) {
+  if (it.type === "Sidecar" || it.productType === "carousel_container") return "Carrusel";
+  if (it.type === "Video" || it.productType === "clips" || it.productType === "igtv") return "Reel";
+  return "Imagen";
+}
+function normPost(it) {
+  const likes = (it.likesCount == null || it.likesCount < 0) ? null : it.likesCount;
+  const format = postFormat(it);
+  const image = it.displayUrl || (Array.isArray(it.images) && it.images[0]) || it.childPosts?.[0]?.displayUrl || it.videoThumbnail || it.thumbnailUrl || "";
+  return {
+    id: it.id || it.shortCode, url: it.url || (it.shortCode ? `https://www.instagram.com/p/${it.shortCode}/` : ""),
+    format, caption: it.caption || "", likes, comments: it.commentsCount ?? 0,
+    plays: format === "Reel" ? (it.videoPlayCount ?? it.videoViewCount ?? null) : null,
+    ts: toMs(it.timestamp), image, hashtags: (it.hashtags || []).map(h => String(h).toLowerCase()),
+    commentTexts: (it.latestComments || []).map(c => c.text).filter(Boolean).slice(0, 8),
+    owner: it.ownerUsername || "", collab: (it.coauthorProducers || []).length > 0,
+    pinned: !!it.isPinned
+  };
+}
+function isTemplate(t) { return /\{\{[^}]*\}\}/.test(t || ""); }
+function adLink(it) { const s = it.snapshot || {}; return s.linkUrl || (s.cards || []).find(c => c.linkUrl)?.linkUrl || ""; }
+function destType(url, ctaType) {
+  const u = (url || "").toLowerCase(); const c = (ctaType || "").toUpperCase();
+  if (/wa\.me|whatsapp/.test(u) || /WHATSAPP/.test(c)) return "WhatsApp";
+  if (/m\.me\/|messenger/.test(u) || c === "MESSAGE_PAGE" || c === "SEND_MESSAGE") return "Messenger";
+  if (!u || /^https?:\/\/(www\.)?fb\.me\/?$/.test(u)) return /SIGN_UP|APPLY|SUBSCRIBE|GET_QUOTE|LEARN_MORE|DOWNLOAD/.test(c) ? "Formulario de Meta" : "Sin destino visible";
+  if (/forms\.gle|docs\.google\.com\/forms|typeform|jotform|tally\.so|formulario|hsforms|hubspot/.test(u)) return "Formulario";
+  if (/instagram\.com/.test(u)) return "Instagram";
+  return "Landing";
+}
+function destKey(url, type) {
+  if (type === "WhatsApp" || type === "Messenger" || type === "Formulario de Meta" || type === "Sin destino visible") return { key: type, label: type };
+  try {
+    const u = new URL(url);
+    const path = u.pathname.replace(/\/+$/, "").toLowerCase();
+    const host = u.hostname.replace(/^www\./, "");
+    const last = path.split("/").filter(Boolean).pop();
+    const label = last ? decodeURIComponent(last).replace(/[-_]+/g, " ").replace(/\.\w+$/, "") : host;
+    return { key: host + path, label: label.charAt(0).toUpperCase() + label.slice(1), host, path: path || "/" };
+  } catch { return { key: url, label: url }; }
+}
+// curious_coder devuelve los campos en snake_case (ad_archive_id, snapshot.cta_text…): se pasan a camelCase
+// para que normAd lea igual ambos actores.
+const camelKey = k => k.replace(/_([a-z0-9])/g, (_, ch) => ch.toUpperCase());
+function camelize(v) {
+  if (Array.isArray(v)) return v.map(camelize);
+  if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) o[camelKey(k)] = camelize(x); return o; }
+  return v;
+}
+function normAd(it) {
+  const s = it.snapshot || {};
+  const cards = Array.isArray(s.cards) ? s.cards : [];
+  const display = String(s.displayFormat || "").toUpperCase();
+  const dynamic = display === "DCO" || isTemplate(s.body?.text);
+  const texts = [];
+  const bodyText = s.body?.text || (typeof s.body === "string" ? s.body : "");
+  if (bodyText && !isTemplate(bodyText)) texts.push(bodyText.trim());
+  for (const c of cards) if (c.body && !isTemplate(c.body)) texts.push(String(c.body).trim());
+  const titles = uniq([s.title, ...cards.map(c => c.title)].filter(t => t && !isTemplate(t)));
+  const vids = (s.videos || []);
+  const hasVideo = vids.length > 0 || cards.some(c => c.videoSdUrl || c.videoHdUrl);
+  let format = hasVideo ? "Video" : (display === "CAROUSEL" || (!dynamic && cards.length > 1)) ? "Carrusel" : "Imagen";
+  const image = s.images?.[0]?.resizedImageUrl || s.images?.[0]?.originalImageUrl || vids[0]?.videoPreviewImageUrl
+    || cards[0]?.resizedImageUrl || cards[0]?.originalImageUrl || cards[0]?.videoPreviewImageUrl || "";
+  const video = vids[0]?.videoSdUrl || vids[0]?.videoHdUrl || cards.find(c => c.videoSdUrl || c.videoHdUrl)?.videoSdUrl || "";
+  const link = adLink(it);
+  const ctaType = s.ctaType || cards[0]?.ctaType || "";
+  const dt = destType(link, ctaType);
+  const start = toMs(it.startDate ?? it.start_date ?? it.startDateFormatted);
+  const id = it.adArchiveId || it.adArchiveID || it.ad_archive_id || "";
+  return {
+    id, collationId: it.collationId || it.collation_id || id, versions: Number(it.collationCount || it.collation_count || 1),
+    pageId: it.pageId || s.pageId || "", pageName: it.pageName || s.pageName || "", pagePic: s.pageProfilePictureUrl || "",
+    dynamic, format, texts: uniq(texts), titles, cta: s.ctaText || cards[0]?.ctaText || "", ctaType,
+    link, destType: dt, dest: destKey(link, dt), image, video, start,
+    platforms: (it.publisherPlatform || it.publisher_platform || []).map(p => String(p).toLowerCase()),
+    libraryUrl: id ? `https://www.facebook.com/ads/library/?id=${id}` : ""
+  };
+}
+function dedupeAds(ads) {
+  const map = new Map();
+  for (const a of ads) {
+    const k = a.collationId || a.id;
+    const prev = map.get(k);
+    if (!prev) { map.set(k, { ...a, sampleCopies: 1 }); continue; }
+    prev.sampleCopies++;
+    prev.versions = Math.max(prev.versions, a.versions, prev.sampleCopies);
+    prev.texts = uniq([...prev.texts, ...a.texts]);
+    if (a.start && (!prev.start || a.start < prev.start)) prev.start = a.start;
+  }
+  return [...map.values()];
+}
+
+/* =====================================================================
+   MÉTRICAS
+   ===================================================================== */
+function topWords(captions, n = 10) {
+  const cnt = new Map();
+  for (const c of captions) {
+    const t = String(c || "").toLowerCase().replace(/https?:\/\/\S+/g, " ").replace(/[@#][\wáéíóúüñ.]+/g, " ");
+    for (const w of t.split(/[^a-záéíóúüñ]+/)) {
+      if (w.length < 4 || STOP.has(w)) continue;
+      cnt.set(w, (cnt.get(w) || 0) + 1);
+    }
+  }
+  return [...cnt.entries()].filter(([, v]) => v > 1).sort((a, b) => b[1] - a[1]).slice(0, n).map(([w, v]) => ({ w, n: v }));
+}
+function computeAccount(a, days, now) {
+  const M = {};
+  const posts = a.posts || [];
+  const followers = a.profile?.followers || null;
+  M.followers = followers;
+  M.hiddenLikes = posts.length > 0 && posts.some(p => p.likes == null);
+  for (const p of posts) {
+    const inter = (p.likes ?? 0) + (p.comments || 0);
+    p.eng = followers ? inter / followers : null;
+  }
+  const engs = posts.map(p => p.eng).filter(x => x != null);
+  M.avgEng = mean(engs);
+  for (const p of posts) p.mult = (M.avgEng && p.eng != null) ? p.eng / M.avgEng : null;
+  const byEng = [...posts].sort((x, y) => (y.eng ?? -1) - (x.eng ?? -1) || (y.likes ?? 0) - (x.likes ?? 0));
+  byEng.forEach((p, i) => { p.rank = i + 1; p.code = `P${a.slotIndex}.${i + 1}`; });
+  M.postsByEng = byEng;
+  M.postsCount = posts.length;
+  M.postsPerWeek = posts.length / (days / 7);
+  const likes = posts.map(p => p.likes).filter(x => x != null);
+  M.avgLikes = mean(likes); M.minLikes = likes.length ? Math.min(...likes) : null; M.maxLikes = likes.length ? Math.max(...likes) : null;
+  M.avgComments = mean(posts.map(p => p.comments || 0));
+  const plays = posts.filter(p => p.format === "Reel" && p.plays != null).map(p => p.plays);
+  M.avgPlays = mean(plays);
+  const fm = {};
+  for (const f of ["Reel", "Carrusel", "Imagen"]) {
+    const ps = posts.filter(p => p.format === f);
+    fm[f] = { n: ps.length, share: posts.length ? ps.length / posts.length : 0, eng: mean(ps.map(p => p.eng).filter(x => x != null)) };
+  }
+  M.formats = fm;
+  M.topFormat = posts.length ? Object.entries(fm).sort((x, y) => y[1].n - x[1].n)[0][0] : null;
+  const fe = Object.entries(fm).filter(([, v]) => v.n > 0 && v.eng != null).sort((x, y) => y[1].eng - x[1].eng);
+  M.bestFormat = fe.length ? fe[0][0] : null;
+  M.topics = topWords(posts.map(p => p.caption));
+  const hc = new Map(); posts.forEach(p => p.hashtags.forEach(h => hc.set(h, (hc.get(h) || 0) + 1)));
+  M.hashtags = [...hc.entries()].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([h, n]) => ({ h, n }));
+  const heat = Array.from({ length: 7 }, () => Array(8).fill(0));
+  const hours = Array(24).fill(0), dows = Array(7).fill(0);
+  for (const p of posts) {
+    if (!p.ts) continue; const d = new Date(p.ts); const dow = (d.getDay() + 6) % 7;
+    heat[dow][Math.floor(d.getHours() / 3)]++; hours[d.getHours()]++; dows[dow]++;
+  }
+  M.heat = heat; M.heatMax = Math.max(1, ...heat.flat());
+  M.topHours = hours.map((n, h) => ({ h, n })).filter(x => x.n).sort((x, y) => y.n - x.n).slice(0, 3);
+  M.topDays = dows.map((n, d) => ({ d, n })).filter(x => x.n).sort((x, y) => y.n - x.n).slice(0, 2);
+
+  // Anuncios
+  const ads = a.ads || [];
+  for (const ad of ads) ad.days = ad.start ? Math.max(0, Math.floor((now - ad.start) / 864e5)) : null;
+  const daysArr = ads.map(x => x.days).filter(x => x != null);
+  M.adsP75 = quantile(daysArr, 0.75);
+  for (const ad of ads) ad.proven = ad.days != null && M.adsP75 != null && ad.days >= M.adsP75 && ad.versions > 1;
+  const byDays = [...ads].sort((x, y) => (y.days ?? -1) - (x.days ?? -1) || y.versions - x.versions);
+  byDays.forEach((ad, i) => { ad.code = `A${a.slotIndex}.${i + 1}`; });
+  M.adsByDays = byDays;
+  M.adsUnique = ads.length;
+  M.adsSample = a.adsSampleCount ?? ads.length;
+  M.adsTotal = a.adsTotal;
+  M.adsProven = ads.filter(x => x.proven).length;
+  M.adsMedianDays = quantile(daysArr, 0.5);
+  M.adsMultiVersion = ads.filter(x => x.versions > 1).length;
+  const nonDyn = ads.filter(x => !x.dynamic);
+  M.adFormats = ["Imagen", "Video", "Carrusel"].map(f => ({ f, n: nonDyn.filter(x => x.format === f).length }));
+  M.adsDynamic = ads.filter(x => x.dynamic).length;
+  M.dynTexts = uniq(ads.filter(x => x.dynamic).flatMap(x => x.texts)).length;
+  const dm = new Map();
+  for (const ad of ads) {
+    const k = ad.dest.key; const g = dm.get(k) || { key: k, label: ad.dest.label, host: ad.dest.host, path: ad.dest.path, type: ad.destType, n: 0, proven: 0, url: ad.link };
+    g.n++; if (ad.proven) g.proven++; dm.set(k, g);
+  }
+  M.destinations = [...dm.values()].sort((x, y) => y.n - x.n);
+  const ct = new Map(); ads.forEach(x => x.cta && ct.set(x.cta, (ct.get(x.cta) || 0) + 1));
+  M.ctas = [...ct.entries()].sort((x, y) => y[1] - x[1]).map(([c, n]) => ({ c, n }));
+  const dtm = new Map(); ads.forEach(x => dtm.set(x.destType, (dtm.get(x.destType) || 0) + 1));
+  M.destTypes = [...dtm.entries()].sort((x, y) => y[1] - x[1]).map(([t, n]) => ({ t, n }));
+  return M;
+}
+function computeReport(report) {
+  const now = report.createdAt;
+  report.codeMap = {};
+  for (const a of report.accounts) {
+    a.M = computeAccount(a, report.days, now);
+    for (const p of a.M.postsByEng) report.codeMap[p.code] = { kind: "post", url: p.url, label: `${a.name}: ${trunc(p.caption, 80)}`, acc: a };
+    for (const ad of a.M.adsByDays) report.codeMap[ad.code] = { kind: "ad", url: ad.libraryUrl, label: `${a.name}: ${trunc(ad.texts[0] || ad.titles[0] || "Anuncio", 80)}`, acc: a };
+  }
+  return report;
+}
+
+/* =====================================================================
+   PANTALLA DE CARGA
+   ===================================================================== */
+const STAGE_DEFS = {
+  ig: { label: "Extrayendo posts de Instagram…", w: 30, expect: 60 },
+  fb: { label: "Buscando las páginas de Facebook…", w: 15, expect: 45 },
+  ads: { label: "Extrayendo anuncios activos…", w: 30, expect: 60 },
+  patterns: { label: "Analizando patrones de contenido…", w: 5, expect: 2 },
+  claude: { label: "Generando insights y recomendaciones…", w: 20, expect: 60 }
+};
+let LOAD = null;
+function showView(id) {
+  for (const v of ["viewForm", "loading", "viewResults"]) $("#" + v).classList.toggle("hidden", v !== id);
+  window.scrollTo({ top: 0 });
+}
+function startLoading(stageKeys) {
+  LOAD = { keys: stageKeys, idx: -1, state: {}, t0: Date.now(), stageT0: Date.now(), timer: null };
+  $("#stages").innerHTML = stageKeys.map(k => `<li data-st="${k}"><span class="st" aria-hidden="true"></span><span>${STAGE_DEFS[k].label}</span></li>`).join("");
+  $("#loadLog").innerHTML = ""; $("#loadDetail").textContent = ""; $("#loadCost").textContent = fmtUsd(0);
+  LOAD.timer = setInterval(tickLoading, 500);
+  tickLoading();
+  showView("loading");
+}
+function setStage(k, state = "run") {
+  if (!LOAD) return;
+  const li = $(`#stages [data-st=${k}]`); if (!li) return;
+  if (state === "run") {
+    for (const prev of LOAD.keys) { if (prev === k) break; if (!LOAD.state[prev]) markStage(prev, "done"); }
+    LOAD.cur = k; LOAD.stageT0 = Date.now();
+  }
+  markStage(k, state);
+}
+function markStage(k, state) {
+  LOAD.state[k] = state;
+  const li = $(`#stages [data-st=${k}]`); if (!li) return;
+  li.className = state; const st = $(".st", li);
+  st.textContent = state === "done" ? "✓" : state === "fail" ? "!" : "";
+}
+function tickLoading() {
+  if (!LOAD) return;
+  const el = Math.floor((Date.now() - LOAD.t0) / 1000);
+  $("#loadElapsed").textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, "0")} transcurridos`;
+  const totalW = LOAD.keys.reduce((s, k) => s + STAGE_DEFS[k].w, 0);
+  let done = 0;
+  for (const k of LOAD.keys) {
+    const s = LOAD.state[k];
+    if (s === "done" || s === "skip" || s === "fail") done += STAGE_DEFS[k].w;
+    else if (s === "run") { const frac = Math.min(0.9, (Date.now() - LOAD.stageT0) / 1000 / STAGE_DEFS[k].expect); done += STAGE_DEFS[k].w * frac; }
+  }
+  const pct = Math.round(done / totalW * 100);
+  $("#progBar").style.width = pct + "%";
+  $(".progress").setAttribute("aria-valuenow", pct);
+}
+function stopLoading() { if (LOAD?.timer) clearInterval(LOAD.timer); LOAD = null; }
+function loadDetail(t) { $("#loadDetail").textContent = t; }
+function logLoad(t) { const d = document.createElement("div"); d.textContent = t; $("#loadLog").appendChild(d); while ($("#loadLog").children.length > 6) $("#loadLog").firstChild.remove(); }
+
+/* =====================================================================
+   ANÁLISIS
+   ===================================================================== */
+async function startAnalysis() {
+  const f = readForm();
+  if (!validateForm(f)) return;
+  const keys = getKeys();
+  if (!keys.apify) { toast("Configurá tu token de Apify para analizar cuentas reales."); openSettings(); return; }
+  RUN = { controller: new AbortController(), cancelled: false, active: new Set(), cost: 0 };
+  const accounts = f.cards.map(c => ({
+    slotIndex: c.slotIndex, slot: SLOTS[c.slotIndex].key, mine: !!SLOTS[c.slotIndex].mine,
+    name: c.name, igUser: c.igUser, igUrl: c.igUser ? igUrl(c.igUser) : "", fb: (c.fbParsed && !c.fbParsed.invalid) ? c.fbParsed : null, fbInput: c.fb,
+    country: c.country, liUrl: c.li, profile: null, posts: [], ads: [], adsTotal: null, adsSampleCount: null, page: null, pages: null,
+    pageIds: effectivePageIds(c), pageIdLabels: Object.fromEntries((knownPageIds(c.name) || []).map(k => [k.id, k.label])),
+    status: { ig: c.igUser ? (f.doPosts ? "pend" : "off") : "sin-url", ads: f.doAds ? "pend" : "off", li: c.li ? "proximamente" : "sin-url" },
+    notes: [], rawPosts: []
+  }));
+  const needFb = f.doAds;
+  // Solo hace falta detectar la página automáticamente si la card no tiene IDs ni Facebook cargados a mano.
+  const needsDiscovery = a => !a.pageIds.length && !a.fb && a.igUser;
+  const stages = [];
+  if (f.doPosts || (needFb && accounts.some(needsDiscovery))) stages.push("ig");
+  if (needFb && accounts.some(a => needsDiscovery(a) && !LS.get("gaia_fb_links", {})[a.igUser])) stages.push("fb");
+  if (needFb) stages.push("ads");
+  stages.push("patterns", "claude");
+  startLoading(stages);
+  try {
+    await abortLeftoverRuns();
+    // 1) Instagram
+    if (stages.includes("ig")) {
+      setStage("ig");
+      await fetchInstagram(accounts, f);
+    }
+    // 2) Páginas de Facebook
+    if (needFb) {
+      if (stages.includes("fb")) setStage("fb");
+      await resolvePages(accounts, f);
+      // 3) Anuncios
+      setStage("ads");
+      for (const a of accounts) if (!a.pages && a.page) a.pages = [a.page];
+      const withPage = accounts.filter(a => a.pages?.length);
+      loadDetail(withPage.length ? `Trayendo anuncios por ID de página de ${withPage.map(a => a.name || "@" + a.igUser).join(", ")}` : "Ninguna cuenta tiene página de Facebook para buscar anuncios.");
+      await Promise.all(withPage.map(a => fetchAds(a, f)));
+      // Los IDs cargados a mano quedan guardados por institución para la próxima vez.
+      for (const a of accounts) if (a.pageIds.length && a.name && a.status.ads === "ok" && a.ads.length) rememberPageIds(a.name, a.pages);
+    }
+    // 4) Métricas
+    setStage("patterns");
+    loadDetail("");
+    const report = {
+      id: "r" + Date.now(), createdAt: Date.now(), client: f.client, days: f.days, adLimit: f.adLimit, doPosts: f.doPosts, doAds: f.doAds,
+      accounts: accounts.map(a => {
+        if (!a.name) a.name = a.profile?.fullName || (a.igUser ? "@" + a.igUser : "") || a.page?.name || SLOTS[a.slotIndex].label;
+        delete a.rawPosts; return a;
+      }),
+      insights: null, insightsError: null, cost: 0, demo: false
+    };
+    computeReport(report);
+    markStage("patterns", "done");
+    // 5) Claude
+    setStage("claude");
+    if (!getKeys().anthropic) { report.insightsError = "Falta la API key de Anthropic. Configurala en ⚙️ y tocá “Generar insights”."; markStage("claude", "skip"); }
+    else {
+      try { report.insights = await generateInsights(report, RUN.controller.signal); markStage("claude", "done"); }
+      catch (e) { if (RUN.cancelled) throw new CancelError(); report.insightsError = e.message; markStage("claude", "fail"); }
+    }
+    report.cost = RUN.cost;
+    stopLoading();
+    saveHistory(report);
+    openReport(report);
+  } catch (e) {
+    stopLoading();
+    if (e.cancel || RUN?.cancelled) { toast("Análisis cancelado. Se frenaron los procesos en Apify."); showView("viewForm"); }
+    else { console.error(e); showView("viewForm"); const fe = $("#formError"); fe.textContent = "No se pudo completar el análisis: " + e.message; fe.classList.remove("hidden"); }
+  } finally { RUN = null; }
+}
+async function cancelAnalysis() {
+  if (!RUN) return;
+  RUN.cancelled = true;
+  const ids = [...RUN.active];
+  RUN.controller.abort();
+  await Promise.all(ids.map(abortRun));
+}
+async function fetchInstagram(accounts, f) {
+  const igAccs = accounts.filter(a => a.igUser);
+  if (!igAccs.length) return;
+  // Varias cards pueden apuntar al mismo usuario: se pide una sola vez y el resultado se reparte a todas.
+  const byUser = {};
+  for (const a of igAccs) (byUser[a.igUser] = byUser[a.igUser] || []).push(a);
+  const urlsFor = accs => uniq(accs.map(a => normIgUrl(a.igUrl)).filter(Boolean));
+  const assign = (items, withPosts) => {
+    for (const it of items) {
+      const u = igUsername(it.inputUrl) || igUsername(it.url) || String(it.username || it.ownerUsername || "").toLowerCase();
+      for (const a of (byUser[u] || [])) {
+        if (it.error) { a.igError = igErrorText(it); continue; }
+        const meta = it.metaData || (it.followersCount != null ? it : null);
+        if (meta && !a.profile) a.profile = normProfile(meta);
+        if (withPosts && (it.shortCode || it.type)) a.rawPosts.push(it);
+      }
+    }
+  };
+  const cutoff = Date.now() - f.days * 864e5;
+  if (f.doPosts) {
+    loadDetail(`Posts de los últimos ${f.days} días de ${Object.keys(byUser).map(u => "@" + u).join(", ")}`);
+    try {
+      const items = await runActor(CFG.IG_ACTOR, {
+        directUrls: urlsFor(igAccs), resultsType: "posts", resultsLimit: CFG.IG_POSTS_LIMIT,
+        onlyPostsNewerThan: `${f.days} days`, addParentData: true
+      }, "Instagram");
+      assign(items, true);
+    } catch (e) {
+      if (e.cancel) throw e;
+      igAccs.forEach(a => { a.igError = "La lectura de Instagram falló: " + e.message; });
+    }
+  }
+  // Perfil faltante (sin posts en el período, o solo anuncios): corrida "details", barata.
+  const missing = igAccs.filter(a => !a.profile && !a.igError);
+  if (missing.length) {
+    try {
+      const items = await runActor(CFG.IG_ACTOR, { directUrls: urlsFor(missing), resultsType: "details", resultsLimit: 1 }, "Perfiles de Instagram");
+      assign(items, false);
+    } catch (e) {
+      if (e.cancel) throw e;
+      missing.forEach(a => { if (!a.rawPosts.length) a.igError = "No se pudo leer el perfil de Instagram: " + e.message; else a.notes.push("No se pudo leer el perfil de Instagram: " + e.message); });
+    }
+  }
+  for (const a of igAccs) {
+    if (a.igError) { a.status.ig = "error"; continue; }
+    if (a.profile?.isPrivate) { a.status.ig = "error"; a.igError = "La cuenta es privada."; continue; }
+    if (!f.doPosts) { a.status.ig = "off"; continue; }
+    a.posts = a.rawPosts.map(normPost).filter(p => !p.pinned && (!p.ts || p.ts >= cutoff));
+    a.status.ig = a.profile || a.posts.length ? "ok" : "error";
+    if (!a.profile && !a.posts.length) a.igError = "Instagram no devolvió ningún resultado para @" + a.igUser + " (¿el usuario existe y la cuenta es pública?).";
+    if (a.status.ig === "ok" && !a.posts.length) a.notes.push(`No publicó posts en los últimos ${f.days} días.`);
+    if (!a.profile?.followers) a.notes.push("No se pudo leer la cantidad de seguidores: el engagement no se puede calcular.");
+  }
+}
+
+function igErrorText(it) {
+  const raw = [it.error, it.errorDescription].filter(Boolean).join(": ");
+  if (/private/i.test(raw)) return "La cuenta es privada (" + raw + ").";
+  if (/not.?found|doesn.?t exist|no such/i.test(raw)) return "Instagram dice que la cuenta no existe (" + raw + ").";
+  return "Instagram devolvió un error: " + raw;
+}
+
+/* ---------- Página de Facebook a partir de Instagram ---------- */
+async function resolvePages(accounts, f) {
+  const links = LS.get("gaia_fb_links", {});
+  const pending = [];
+  for (const a of accounts) {
+    // 1º: IDs cargados a mano (prioridad sobre cualquier detección).
+    if (a.pageIds.length) {
+      a.pages = a.pageIds.map(id => ({ pageId: id, label: a.pageIdLabels?.[id] || "", source: "manual-id" }));
+      a.page = a.pages[0];
+      continue;
+    }
+    if (a.fb) {
+      a.page = { pageId: a.fb.pageId, pageUrl: a.fb.kind === "page" ? a.fb.url : null, libraryUrl: a.fb.kind === "library" ? a.fb.url : null, source: "manual" };
+      continue;
+    }
+    if (a.igUser && links[a.igUser]) { a.page = { ...links[a.igUser], source: "guardado" }; continue; }
+    if (!a.igUser) { a.status.ads = "sin-url"; continue; }
+    if (a.status.ig === "error" && !a.profile) { a.status.ads = "error"; a.adsError = "No se pudo leer Instagram para encontrar la página de Facebook. Cargala a mano."; continue; }
+    pending.push(a);
+  }
+  if (!pending.length) return;
+  loadDetail(`Buscando la página de Facebook de ${pending.map(a => "@" + a.igUser).join(", ")}`);
+  await Promise.all(pending.map(a => findCandidates(a).catch(e => { if (e.cancel) throw e; a.discoveryError = e.message; a.candidates = []; })));
+  for (const a of pending) {
+    if (RUN.cancelled) throw new CancelError();
+    loadDetail(`Esperando tu confirmación para ${a.name || "@" + a.igUser}…`);
+    const choice = await confirmPage(a);
+    if (!choice) { a.status.ads = "omitido"; continue; }
+    a.page = choice;
+    if (choice.source !== "manual-modal" || choice.pageId || choice.pageUrl) {
+      links[a.igUser] = { pageId: choice.pageId || null, pageUrl: choice.pageUrl || null, libraryUrl: choice.libraryUrl || null, name: choice.name || "", pic: choice.pic || "" };
+      LS.set("gaia_fb_links", links);
+    }
+  }
+}
+async function findCandidates(a) {
+  const domains = uniq((a.profile?.externalUrls || []).map(hostOf).map(baseDomain).filter(d => d && !LINK_HUBS.has(d)));
+  a.bioDomains = domains;
+  const cands = new Map();
+  const add = (items, via) => {
+    for (const it of items) {
+      if (it.error) continue;
+      const pid = it.pageId || it.snapshot?.pageId; if (!pid) continue;
+      const c = cands.get(pid) || { pageId: pid, name: it.pageName || it.snapshot?.pageName || "", pic: it.snapshot?.pageProfilePictureUrl || "", likes: it.snapshot?.pageLikeCount ?? null, pageUrl: it.snapshot?.pageProfileUri || "", adDomains: new Set(), sample: 0, via };
+      const l = adLink(it); if (l) c.adDomains.add(baseDomain(hostOf(l)));
+      c.sample++; cands.set(pid, c);
+    }
+  };
+  const handleUrl = `https://www.facebook.com/${a.igUser}`;
+  try {
+    const [items, tot] = await Promise.all([
+      runActor(CFG.ADS_ACTOR, { startUrls: [{ url: handleUrl }], resultsLimit: 3, activeStatus: "active" }, `Página facebook.com/${a.igUser}`),
+      runActor(CFG.ADS_ACTOR, { startUrls: [{ url: handleUrl }], onlyTotal: true, activeStatus: "active" }, `Total de facebook.com/${a.igUser}`)
+    ]);
+    add(items, "usuario");
+    const t = parseTotal(tot);
+    if (t.pageId) {
+      const c = cands.get(t.pageId) || { pageId: t.pageId, name: t.name || "", pic: t.pic || "", likes: null, pageUrl: handleUrl, adDomains: new Set(), sample: 0, via: "usuario" };
+      c.totalAll = t.total; c.pageUrl = c.pageUrl || handleUrl; cands.set(t.pageId, c);
+    }
+  } catch (e) { if (e.cancel) throw e; }
+  const verified = () => [...cands.values()].some(c => domains.some(d => c.adDomains.has(d)));
+  if (!verified()) {
+    const q = a.profile?.fullName || a.name || a.igUser;
+    try {
+      const items = await runActor(CFG.ADS_ACTOR, { startUrls: [{ url: searchUrl(q, a.country) }], resultsLimit: CFG.DISCOVERY_SEARCH_LIMIT, activeStatus: "active" }, `Búsqueda “${q}”`);
+      add(items, "búsqueda");
+    } catch (e) { if (e.cancel) throw e; a.discoveryError = e.message; }
+  }
+  for (const c of cands.values()) { c.domainMatch = domains.some(d => c.adDomains.has(d)); c.adDomains = [...c.adDomains]; }
+  a.candidates = [...cands.values()].sort((x, y) => (y.domainMatch - x.domainMatch) || (y.via === "usuario") - (x.via === "usuario") || y.sample - x.sample).slice(0, 6);
+}
+function confirmPage(a) {
+  return new Promise(resolve => {
+    const m = $("#mPage");
+    const cands = a.candidates || [];
+    const who = a.name || a.profile?.fullName || "@" + a.igUser;
+    const dom = a.bioDomains?.length ? a.bioDomains.join(", ") : null;
+    let html = `<p>Para traer los anuncios de <b>${esc(who)}</b> (<a href="${esc(a.igUrl)}" target="_blank" rel="noopener">@${esc(a.igUser)}</a>) necesito confirmar su página de Facebook. Lo guardo para no volver a buscarla.</p>`;
+    html += dom ? `<p class="muted" style="font-size:.85rem">Sitio en su bio de Instagram: <b>${esc(dom)}</b>. Una página es confiable si sus anuncios llevan a ese sitio.</p>`
+      : `<div class="notice warn">Su bio de Instagram no tiene un sitio propio para verificar la página: revisá bien antes de confirmar.</div>`;
+    if (!cands.length) html += `<div class="notice warn">No encontré páginas con anuncios activos que coincidan${a.discoveryError ? " (" + esc(a.discoveryError) + ")" : ""}. Si sabés cuál es, pegá la URL abajo; si no, omití los anuncios de esta cuenta.</div>`;
+    html += cands.map((c, i) => {
+      const verif = c.domainMatch ? `<span class="badge b-azul">✓ Sus anuncios llevan a ${esc(c.adDomains.filter(d => (a.bioDomains || []).includes(d)).join(", "))}</span>`
+        : c.sample ? `<span class="badge b-lav">Sus anuncios llevan a ${esc(c.adDomains.join(", ") || "otro sitio")}</span>` : `<span class="badge b-lav">Sin anuncios para verificar</span>`;
+      const total = c.totalAll != null ? `<br><small>${c.totalAll === 0 ? "0 anuncios activos" : pluralize(c.totalAll, "anuncio activo", "anuncios activos")}</small>` : "";
+      return `<label class="cand"><input type="radio" name="cand" value="${i}" ${i === 0 && (c.domainMatch || cands.length === 1) ? "checked" : ""}>
+        <span class="avatar">${imgHTML(c.pic, "📘")}</span>
+        <span class="cand-info"><b>${esc(c.name || "Página sin nombre")}</b>${c.likes != null ? ` <small>· ${fmtN(c.likes)} seguidores</small>` : ""}<br>${verif}${total}
+        ${c.pageUrl ? `<br><a href="${esc(c.pageUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ver página</a>` : ""}</span></label>`;
+    }).join("");
+    $("#mPageT").textContent = cands.length ? `¿Es esta la página de ${who}?` : `No encontré la página de ${who}`;
+    $("#mPageBody").innerHTML = html;
+    $("#mPageManual").value = "";
+    m.classList.remove("hidden");
+    const close = v => { m.classList.add("hidden"); $("#mPageOk").onclick = null; $("#mPageSkip").onclick = null; resolve(v); };
+    $("#mPageOk").onclick = () => {
+      const manual = $("#mPageManual").value.trim();
+      if (manual) {
+        const p = parseFb(manual);
+        if (!p || p.invalid) { toast("Esa URL de Facebook no es válida."); return; }
+        return close({ pageId: p.pageId, pageUrl: p.kind === "page" ? p.url : null, libraryUrl: p.kind === "library" ? p.url : null, source: "manual-modal" });
+      }
+      const sel = $("input[name=cand]:checked", m);
+      if (!sel) { toast("Elegí una página, pegá una URL u omití los anuncios."); return; }
+      const c = cands[Number(sel.value)];
+      close({ pageId: c.pageId, pageUrl: c.pageUrl || null, name: c.name, pic: c.pic, totalAll: c.totalAll ?? null, source: "confirmado" });
+    };
+    $("#mPageSkip").onclick = () => close(null);
+    setTimeout(() => ($("input[name=cand]", m) || $("#mPageManual")).focus(), 50);
+  });
+}
+// Los anuncios siempre se piden por ID de página (view_all_page_id), nunca por nombre.
+// Con varias páginas, el límite "por competidor" se reparte entre ellas.
+async function fetchAds(a, f) {
+  const pages = a.pages || [];
+  const per = f.adLimit === "all" ? null : Math.max(1, Math.ceil(Number(f.adLimit) / pages.length));
+  const results = await Promise.all(pages.map(pg => fetchAdsForPage(a, pg, per).then(
+    r => ({ ok: true, ...r }),
+    e => { if (e.cancel) throw e; pg.error = e.message; return { ok: false }; })));
+  const okR = results.filter(r => r.ok);
+  const pageLabel = pg => pg.name || pg.label || "ID " + (pg.pageId || "?");
+  if (!okR.length) {
+    a.status.ads = "error";
+    a.adsError = pages.map(pg => (pages.length > 1 ? `${pageLabel(pg)}: ` : "") + pg.error).join(" · ");
+    return;
+  }
+  const good = okR.flatMap(r => r.items);
+  a.adsSampleCount = good.length;
+  a.ads = dedupeAds(good.map(normAd));
+  a.adsTotal = okR.every(r => r.total != null) ? okR.reduce((s, r) => s + r.total, 0) : null;
+  for (const pg of pages) if (pg.error) a.notes.push(`No se pudieron leer los anuncios de ${pageLabel(pg)}: ${pg.error}`);
+  a.page = pages[0];
+  a.status.ads = "ok";
+}
+async function fetchAdsForPage(a, pg, limit) {
+  let pageId = pg.pageId || null, total = null;
+  if (!pageId && pg.pageUrl) {
+    const t = parseTotal(await runActor(CFG.ADS_ACTOR, { startUrls: [{ url: pg.pageUrl }], onlyTotal: true, activeStatus: "active" }, `ID de página de ${a.name || a.igUser}`));
+    if (!t.pageId) throw new Error("No pude obtener el ID de esa página de Facebook. Revisá la URL o cargá el ID de la página.");
+    pageId = t.pageId; pg.pageId = pageId; pg.name = pg.name || t.name; pg.pic = pg.pic || t.pic;
+    if (a.country === "ALL") total = t.total;
+  }
+  if (!pageId) throw new Error("La URL de la Biblioteca no incluye el ID de la página (view_all_page_id). Cargá el ID de la página en la card.");
+  if (total == null && a.country === "ALL" && pg.totalAll != null) total = pg.totalAll;
+  const url = libraryUrlForPage(pageId, a.country);
+  pg.libraryView = url;
+  const label = `${a.name || "@" + a.igUser} · página ${pg.label || pageId}`;
+  // Una sola corrida trae los anuncios y el total activo (campo `total`), ordenados por impresiones.
+  const n = Math.max(CFG.ADS_LIST_MIN, limit || CFG.ADS_ALL_CAP);
+  const input = {
+    urls: [{ url }], limitPerSource: n, count: n,
+    "scrapePageAds.activeStatus": "active", "scrapePageAds.countryCode": a.country || "ALL", "scrapePageAds.sortBy": "impressions_desc"
+  };
+  const items = (await runActor(CFG.ADS_LIST_ACTOR, input, `Anuncios de ${label}`, { maxItems: n })).map(camelize);
+  const errItem = items.find(i => i.error);
+  let good = items.filter(i => !i.error && i.snapshot && String(i.pageId || i.snapshot.pageId || pageId) === String(pageId));
+  if (!good.length && errItem) throw new Error(errItem.errorDescription || errItem.error);
+  if (limit) good = good.slice(0, limit);
+  const reported = good.find(i => i.total != null)?.total;
+  if (reported != null) total = reported;
+  if (!good.length) {
+    // Sin anuncios: confirmamos con el total que informa Meta para distinguir "0 activos" de "no se pudieron bajar".
+    const t = parseTotal(await runActor(CFG.ADS_ACTOR, { startUrls: [{ url }], onlyTotal: true, activeStatus: "active" }, `Total de ${label}`));
+    if (t.error) throw new Error(`Meta no reconoce el ID ${pageId}: ${t.error}`);
+    pg.name = pg.name || t.name; pg.pic = pg.pic || t.pic;
+    total = t.total;
+    if (total > 0) throw new Error(`Meta informa ${fmtN(total)} anuncios activos para el ID ${pageId}${a.country !== "ALL" ? " en " + a.country : ""}, pero no se pudieron descargar. Probá de nuevo en unos minutos.`);
+  }
+  const first = good[0];
+  if (first) { pg.name = pg.name || first.pageName || first.snapshot?.pageName; pg.pic = pg.pic || first.snapshot?.pageProfilePictureUrl; }
+  if (total == null && !limit) total = good.length;
+  if (!good.length && !total) a.notes.push(`La página con ID ${pageId} no devolvió anuncios activos${a.country && a.country !== "ALL" ? " en " + a.country : ""}. Si sabés que tiene pauta, revisá el ID en la card.`);
+  pg.total = total; pg.sample = good.length;
+  return { items: good, total };
+}
+
+/* =====================================================================
+   CLAUDE
+   ===================================================================== */
+const SYSTEM_PROMPT = `Sos un estratega de marketing digital especializado en análisis competitivo. Analizá los datos de las cuentas (posts de Instagram con engagement y comentarios, y anuncios activos de la Biblioteca de Anuncios de Meta) y generá insights específicos y accionables. Respondé en español.
+
+Reglas:
+- Cada punto tiene que citar entre corchetes el código del post o anuncio del que sale, por ejemplo [P1.2] o [A3.1]. Usá solo códigos que existan en los datos. Podés citar varios.
+- Usá datos concretos: engagement, veces el promedio de su cuenta, reproducciones, días activo, cantidad de versiones, destino.
+- "probado" es una señal (lleva más tiempo activo que el 75% de los anuncios de su cuenta y tiene varias versiones), no un resultado: la Biblioteca de Anuncios no muestra gasto ni resultados. No afirmes que un anuncio "funciona" o "convierte".
+- Los porcentajes de anuncios son sobre la muestra analizada, no sobre el total de anuncios activos.
+- Si una cuenta tiene rol "mi cuenta", las recomendaciones son para ella: compará contra los competidores. Si no, las recomendaciones son para una marca nueva que compite con ellos.
+- Nada genérico: si un punto se podría decir sin mirar estos datos, no lo incluyas.
+- Máximo 5 puntos por lista. Si no hay datos suficientes para una sección, devolvé una lista con un solo punto que lo explique.
+
+Respondé ÚNICAMENTE con un JSON válido, sin texto antes ni después y sin bloques de código, con esta estructura:
+{
+  "contenidoQueFunciona": [string],   // posts por encima del promedio de su cuenta: tema, formato y gancho (la primera frase o idea que engancha)
+  "angulosYOfertas": [string],        // anuncios: promesa, beca o descuento, fecha de inicio, CTA y destino (WhatsApp, formulario o landing); cuáles corren hace más tiempo o en varias versiones
+  "huecos": [string],                 // temas, formatos o ángulos que ninguna cuenta cubre
+  "preguntasYObjeciones": [string],   // preguntas y objeciones que aparecen en los comentarios
+  "planSemana": [ { "titulo": string, "gancho": string, "formato": string, "cta": string, "porque": string } ]  // de 3 a 5 piezas para hacer esta semana; "porque" cita los códigos en que se basa
+}`;
+function buildClaudePayload(report) {
+  return {
+    periodoDias: report.days,
+    fechaAnalisis: new Date(report.createdAt).toISOString().slice(0, 10),
+    cuentas: report.accounts.map(a => {
+      const M = a.M;
+      return {
+        codigoCuenta: a.slotIndex, nombre: a.name, rol: a.mine ? "mi cuenta" : "competidor",
+        instagram: a.igUser ? {
+          usuario: a.igUser, seguidores: M.followers, postsAnalizados: M.postsCount,
+          postsPorSemana: +M.postsPerWeek.toFixed(1), engagementPromedio: M.avgEng != null ? +(M.avgEng * 100).toFixed(2) + "%" : null,
+          likesOcultos: M.hiddenLikes,
+          formatos: Object.fromEntries(Object.entries(M.formats).map(([k, v]) => [k, { posts: v.n, engagementPromedio: v.eng != null ? +(v.eng * 100).toFixed(2) + "%" : null }])),
+          temasFrecuentes: M.topics.slice(0, 8).map(t => t.w), hashtags: M.hashtags.map(h => "#" + h.h),
+          horariosMasFrecuentes: M.topHours.map(h => `${h.h}h`), diasMasFrecuentes: M.topDays.map(d => DAYS_ES_LONG[d.d]),
+          posts: M.postsByEng.slice(0, 8).map(p => ({
+            codigo: p.code, formato: p.format, fecha: p.ts ? new Date(p.ts).toISOString().slice(0, 10) : null,
+            caption: trunc(p.caption, 450), likes: p.likes, comentarios: p.comments, reproducciones: p.plays,
+            engagement: p.eng != null ? +(p.eng * 100).toFixed(2) + "%" : null, vecesElPromedio: p.mult != null ? +p.mult.toFixed(1) : null,
+            comentariosDeEjemplo: p.commentTexts.slice(0, 6).map(t => trunc(t, 160))
+          }))
+        } : "sin datos",
+        anuncios: a.status.ads === "ok" ? {
+          paginas: pageList(a).map(p => ({ nombre: p.name || p.label || null, id: p.pageId, activos: p.total ?? null })),
+          activosTotal: M.adsTotal, analizados: M.adsSample, unicosTrasAgruparVersiones: M.adsUnique,
+          diasActivoMediana: M.adsMedianDays != null ? Math.round(M.adsMedianDays) : null,
+          probados: M.adsProven, conVariasVersiones: M.adsMultiVersion, dinamicos: M.adsDynamic, textosDistintosEnDinamicos: M.dynTexts,
+          destinos: M.destinations.slice(0, 8).map(d => ({ destino: d.label, tipo: d.type, anuncios: d.n })),
+          ctas: M.ctas.slice(0, 5),
+          items: M.adsByDays.slice(0, 12).map(ad => ({
+            codigo: ad.code, diasActivo: ad.days, versiones: ad.versions, probado: ad.proven, dinamico: ad.dynamic, formato: ad.format,
+            textos: ad.texts.slice(0, 3).map(t => trunc(t, 350)), titulos: ad.titles.slice(0, 2), cta: ad.cta, destinoTipo: ad.destType, destino: ad.dest.label
+          }))
+        } : "sin datos"
+      };
+    })
+  };
+}
+function parseInsights(text) {
+  let t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
+  let obj;
+  try { obj = JSON.parse(t); }
+  catch {
+    const i = t.indexOf("{"), j = t.lastIndexOf("}");
+    if (i < 0 || j <= i) throw new Error("Claude no devolvió un JSON válido.");
+    obj = JSON.parse(t.slice(i, j + 1));
+  }
+  const arr = v => Array.isArray(v) ? v : [];
+  return {
+    contenidoQueFunciona: arr(obj.contenidoQueFunciona).map(String),
+    angulosYOfertas: arr(obj.angulosYOfertas).map(String),
+    huecos: arr(obj.huecos).map(String),
+    preguntasYObjeciones: arr(obj.preguntasYObjeciones).map(String),
+    planSemana: arr(obj.planSemana).map(p => typeof p === "string" ? { titulo: p } : p)
+  };
+}
+async function generateInsights(report, signal) {
+  const { anthropic } = getKeys();
+  if (!anthropic) throw new Error("Falta la API key de Anthropic. Configurala en ⚙️.");
+  const payload = buildClaudePayload(report);
+  let r;
+  try {
+    r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", signal,
+      headers: { "x-api-key": anthropic, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "content-type": "application/json" },
+      body: JSON.stringify({
+        model: CFG.CLAUDE_MODEL, max_tokens: CFG.CLAUDE_MAX_TOKENS, system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: "Datos de las cuentas (JSON):\n" + JSON.stringify(payload) + "\n\nResponde solo JSON." }]
+      })
+    });
+  } catch (e) { if (signal?.aborted) throw new CancelError(); throw new Error("No se pudo conectar con Anthropic: " + e.message); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 401) throw new Error(`La API key de Anthropic no es válida${anthropic.startsWith("sk-ant-") ? "" : " (tiene que empezar con sk-ant-)"}. Revisala en ⚙️ y probala con “Probar conexión”. Detalle: ${j?.error?.message || "401"}`);
+    throw new Error("Anthropic: " + (j?.error?.message || "respondió " + r.status));
+  }
+  if (j.stop_reason === "max_tokens") throw new Error("La respuesta de Claude se cortó por largo. Tocá “Generar insights” para reintentar.");
+  const text = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  return parseInsights(text);
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+let CURRENT = null;
+function accStyle(a) { return `--acc:${SLOTS[a.slotIndex].css}`; }
+function openReport(report) {
+  if (!report.accounts[0]?.M) computeReport(report);
+  CURRENT = report;
+  $("#resTitle").textContent = report.client ? `Análisis de competencia · ${report.client}` : "Análisis de competencia";
+  $("#resSub").textContent = `${fmtDate(report.createdAt)} · últimos ${report.days} días · ${report.accounts.map(a => a.name).join(", ")}${report.demo ? " · Datos de ejemplo (inventados)" : report.cost ? ` · Costo Apify: ${fmtUsd(report.cost)}` : ""}`;
+  renderResumen(report); renderCuentas(report); renderAnuncios(report); renderInsights(report);
+  selectTab("resumen");
+  showView("viewResults");
+}
+function selectTab(k) {
+  $$("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === k)));
+  for (const t of ["resumen", "cuentas", "anuncios", "insights"]) $("#tab-" + t).classList.toggle("hidden", t !== k);
+}
+const statusLabel = (s, err) => ({ ok: "con datos", "sin-url": "sin datos (sin URL)", error: "sin datos" + (err ? `: ${err}` : ""), off: "no analizado", omitido: "sin datos (omitido)", proximamente: "próximamente", pend: "–" }[s] || s);
+function pageList(a) { return a.pages || (a.page ? [a.page] : []); }
+function pagesHTML(a) {
+  const ps = pageList(a).filter(p => p.pageId || p.name);
+  return ps.map(p => {
+    const label = esc(p.name || p.label || "Página") + (p.pageId && p.pageId !== "demo" ? ` <small>(ID ${esc(p.pageId)})</small>` : "");
+    const cnt = ps.length > 1 && p.total != null ? ` · ${fmtN(p.total)} activos` : "";
+    return (p.libraryView ? `<a href="${esc(p.libraryView)}" target="_blank" rel="noopener">${label}</a>` : label) + cnt + (p.source === "manual-id" ? " <small>· ID cargado a mano</small>" : "");
+  }).join(" · ");
+}
+// Texto corto para celdas sin datos de Instagram: distingue error real, sin URL y no analizado.
+function igStatusShort(a) {
+  return { error: "Error (ver arriba)", "sin-url": "Sin datos (sin URL)", off: "No analizado" }[a.status.ig] || "Sin datos";
+}
+function netPills(a) {
+  const pill = (n, s, err) => s === "error"
+    ? `<span class="badge b-coral" title="${esc(err || "")}">${n}: error</span>`
+    : `<span class="badge ${s === "ok" ? "b-azul" : "b-lav"}">${n}: ${esc(statusLabel(s))}</span>`;
+  return pill("Instagram", a.status.ig, a.igError) + pill("Anuncios", a.status.ads, a.adsError) + pill("LinkedIn", a.status.li);
+}
+function adsCountText(a, short = false) {
+  const M = a.M;
+  if (a.status.ads === "error") return "Error: " + (short ? trunc(a.adsError || "desconocido", 90) : (a.adsError || "desconocido"));
+  if (a.status.ads !== "ok") return { off: "No analizado", "sin-url": "Sin datos (sin URL)", omitido: "Omitidos (página no confirmada)" }[a.status.ads] || "Sin datos";
+  if (M.adsTotal === 0 || (M.adsSample === 0 && M.adsTotal == null)) return "0 anuncios activos";
+  const tot = M.adsTotal != null ? fmtN(M.adsTotal) : "?";
+  return short ? `${tot} activos (${fmtN(M.adsSample)} analizados)` : `Se analizaron ${fmtN(M.adsSample)} de ${tot} anuncios activos${M.adsUnique !== M.adsSample ? ` (${fmtN(M.adsUnique)} únicos al agrupar versiones)` : ""}`;
+}
+function sinDatos(a) {
+  const out = [];
+  if (a.status.ig === "error") out.push(`Instagram: ${a.igError || "sin datos"}`);
+  if (a.status.ig === "sin-url") out.push("Instagram: sin datos (no se cargó URL)");
+  if (a.status.ads === "error") out.push(`Anuncios: ${a.adsError || "sin datos"}`);
+  if (a.status.ads === "ok" && !a.ads.length) out.push(`Anuncios: Meta no devolvió anuncios activos para ${pageList(a).map(p => "ID " + p.pageId).join(", ") || "la página"}${a.country && a.country !== "ALL" ? " en " + a.country : ""}.`);
+  if (a.status.ads === "sin-url") out.push("Anuncios: sin datos (no hay Facebook ni Instagram para buscar la página)");
+  if (a.status.ads === "omitido") out.push("Anuncios: omitidos (no se confirmó la página de Facebook)");
+  if (a.status.li === "proximamente") out.push("LinkedIn: próximamente (todavía no se analiza)");
+  return out;
+}
+function renderResumen(r) {
+  const accs = r.accounts;
+  const warn = accs.flatMap(a => sinDatos(a).map(t => `<li><b>${esc(a.name)}</b> · ${esc(t)}</li>`));
+  const kpis = accs.map(a => {
+    const M = a.M;
+    const fm = Object.entries(M.formats).filter(([, v]) => v.n).sort((x, y) => y[1].n - x[1].n).map(([k, v]) => `${k} ${fmtShare(v.share)}`).join(" · ") || "–";
+    const igNA = igStatusShort(a);
+    return `<div class="card kpi-card" style="${accStyle(a)}">
+      <h3><span class="dot"></span>${esc(a.name)}${a.mine ? ' <span class="badge b-azul">Mi cuenta</span>' : ""}</h3>
+      ${a.status.ig === "error" ? `<div class="err-msg" style="margin:0 0 12px"><b>Instagram:</b> ${esc(a.igError || "error desconocido")}</div>` : ""}
+      ${a.status.ads === "error" ? `<div class="err-msg" style="margin:0 0 12px"><b>Anuncios:</b> ${esc(a.adsError || "error desconocido")}</div>` : ""}
+      <dl class="kpi-list">
+        <div><dt>Posts por semana</dt><dd>${a.status.ig === "ok" ? M.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 }) : igNA}</dd></div>
+        <div><dt>Formatos más usados</dt><dd>${a.status.ig === "ok" ? fm : igNA}</dd></div>
+        <div><dt>Temas frecuentes</dt><dd>${M.topics.length ? `<div class="chips">${M.topics.slice(0, 4).map(t => `<span class="chip">${esc(t.w)}</span>`).join("")}</div>` : "–"}</dd></div>
+        <div><dt>Anuncios activos</dt><dd>${esc(adsCountText(a, true))}</dd></div>
+        <div><dt>Likes promedio por post</dt><dd>${M.hiddenLikes && M.avgLikes == null ? "Likes ocultos" : M.avgLikes != null ? `${fmtN(M.avgLikes)} <small>(rango ${fmtN(M.minLikes)}–${fmtN(M.maxLikes)})</small>` : "–"}</dd></div>
+      </dl></div>`;
+  }).join("");
+  const rows = [
+    ["Seguidores", a => fmtN(a.M.followers)],
+    ["Posts analizados", a => a.status.ig === "ok" ? fmtN(a.M.postsCount) : a.status.ig === "error" ? "Error: " + trunc(a.igError, 90) : igStatusShort(a)],
+    ["Posts por semana", a => a.status.ig === "ok" ? a.M.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 }) : "–"],
+    ["Engagement promedio", a => fmtPct(a.M.avgEng) + (a.M.hiddenLikes ? " *" : "")],
+    ["Likes promedio (rango)", a => a.M.avgLikes != null ? `${fmtN(a.M.avgLikes)} (${fmtN(a.M.minLikes)}–${fmtN(a.M.maxLikes)})` : (a.M.hiddenLikes ? "Ocultos" : "–")],
+    ["Comentarios promedio", a => a.M.postsCount ? fmtN(a.M.avgComments) : "–"],
+    ["Reproducciones promedio (Reels)", a => fmtN(a.M.avgPlays)],
+    ["Formato más usado", a => a.M.topFormat || "–"],
+    ["Formato con más engagement", a => a.M.bestFormat || "–"],
+    ["Temas principales", a => a.M.topics.slice(0, 3).map(t => t.w).join(", ") || "–"],
+    ["Cuándo publica más", a => a.M.topDays.length ? `${a.M.topDays.map(d => DAYS_ES_LONG[d.d]).join(", ")} · ${a.M.topHours.slice(0, 2).map(h => h.h + " h").join(", ")}` : "–"],
+    ["Anuncios activos", a => adsCountText(a, true)],
+    ["Anuncios “Probado”", a => a.status.ads === "ok" ? fmtN(a.M.adsProven) : "–"],
+    ["Días activo (mediana)", a => a.M.adsMedianDays != null ? fmtN(a.M.adsMedianDays) + " días" : "–"],
+    ["Destino principal", a => a.M.destinations[0] ? `${a.M.destinations[0].label} (${fmtShare(a.M.destinations[0].n / a.M.adsUnique)})` : "–"],
+    ["CTA más usado", a => a.M.ctas[0]?.c || "–"]
+  ];
+  const table = `<div class="table-wrap"><table class="cmp">
+    <thead><tr><th scope="col">Métrica</th>${accs.map(a => `<th scope="col" style="${accStyle(a)}"><span class="dot"></span>${esc(a.name)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([l, fn]) => `<tr><td>${l}</td>${accs.map(a => `<td>${esc(fn(a))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:.75rem;margin-top:6px">Engagement = (likes + comentarios) ÷ seguidores, promedio por post del período.${accs.some(a => a.M.hiddenLikes) ? " * La cuenta oculta los likes en algunos posts: su engagement solo cuenta comentarios en esos posts." : ""} Los porcentajes de anuncios son sobre la muestra analizada.</p>`;
+  const maxEng = Math.max(0, ...accs.map(a => a.M.avgEng || 0));
+  const engBars = accs.filter(a => a.M.avgEng != null).map(a => `<div class="chart-row" style="${accStyle(a)}"><span class="lbl" title="${esc(a.name)}">${esc(a.name)}</span>
+      <div class="bar-track"><div class="bar" style="width:${maxEng ? Math.max(2, a.M.avgEng / maxEng * 85) : 2}%"></div><span class="bar-val">${fmtPct(a.M.avgEng)}</span></div></div>`).join("") || `<p class="muted">Sin datos de engagement.</p>`;
+  const mix = accs.filter(a => a.M.postsCount).map(a => {
+    const f = a.M.formats;
+    return `<div class="chart-row" style="${accStyle(a)}"><span class="lbl" title="${esc(a.name)}">${esc(a.name)}</span><div>
+      <div class="stack" role="img" aria-label="Reel ${fmtShare(f.Reel.share)}, Carrusel ${fmtShare(f.Carrusel.share)}, Imagen ${fmtShare(f.Imagen.share)}">
+        <div style="width:${f.Reel.share * 100}%"></div><div style="width:${f.Carrusel.share * 100}%;opacity:.55"></div><div style="width:${f.Imagen.share * 100}%;opacity:.25"></div></div>
+      <div class="stack-txt">Reel ${fmtShare(f.Reel.share)} · Carrusel ${fmtShare(f.Carrusel.share)} · Imagen ${fmtShare(f.Imagen.share)}</div></div></div>`;
+  }).join("") || `<p class="muted">Sin posts en el período.</p>`;
+  const heats = accs.filter(a => a.M.postsCount).map(a => `<div style="${accStyle(a)}"><h4><span class="dot"></span>${esc(a.name)}</h4>${heatHTML(a)}</div>`).join("") || `<p class="muted">Sin posts en el período.</p>`;
+  $("#tab-resumen").innerHTML = `
+    ${warn.length ? `<div class="notice warn"><b>Redes sin datos</b><ul style="margin:6px 0 0;padding-left:1.2em">${warn.join("")}</ul></div>` : ""}
+    <div class="grid g-accounts">${kpis}</div>
+    <h2 style="margin-top:32px">Comparativa</h2>${table}
+    <div class="grid g-2" style="margin-top:28px">
+      <div class="card"><h3>Engagement promedio por post</h3>${engBars}</div>
+      <div class="card"><h3>Mix de formatos</h3><div class="legend"><span><i></i>Reel</span><span><i style="opacity:.55"></i>Carrusel</span><span><i style="opacity:.25"></i>Imagen</span></div>${mix}</div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Cuándo publican (día × hora local)</h3><p class="muted" style="font-size:.8rem">Cuanto más intenso el color, más posts en esa franja.</p><div class="heats">${heats}</div></div>`;
+}
+function heatHTML(a) {
+  const M = a.M;
+  let h = `<div class="heat" role="img" aria-label="Publicaciones por día y franja horaria de ${esc(a.name)}"><span></span>${HOUR_BLOCKS.map(b => `<span class="hh">${b}</span>`).join("")}`;
+  for (let d = 0; d < 7; d++) {
+    h += `<span class="hl">${DAYS_ES[d]}</span>`;
+    for (let b = 0; b < 8; b++) {
+      const n = M.heat[d][b];
+      h += `<span class="hc" title="${DAYS_ES_LONG[d]} ${HOUR_BLOCKS[b]} h: ${n} post${n === 1 ? "" : "s"}">${n ? `<span style="opacity:${0.25 + 0.75 * n / M.heatMax}"></span>` : ""}</span>`;
+    }
+  }
+  return h + "</div>";
+}
+function postCard(p, a) {
+  const engBadge = p.eng != null ? `<span class="badge b-azul">${fmtPct(p.eng)}${p.mult != null ? ` · ${fmtX(p.mult)} el promedio` : ""}</span>` : "";
+  return `<article class="post" style="${accStyle(a)}">
+    <a class="thumb" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Ver post en Instagram">${imgHTML(p.image, FORMAT_ICON[p.format])}<span class="tag badge b-tinta">${p.format}</span></a>
+    <div class="post-body">${engBadge}<div class="cap">${esc(trunc(p.caption, 140)) || "<small>Sin texto</small>"}</div>
+      <div class="post-meta"><span>♥ ${p.likes == null ? "oculto" : fmtN(p.likes)}</span><span>💬 ${fmtN(p.comments)}</span>${p.plays != null ? `<span>▶ ${fmtN(p.plays)}</span>` : ""}<span>${fmtDateShort(p.ts)}</span><span class="cite">${p.code}</span></div>
+    </div></article>`;
+}
+function renderPosts(idx, mode) {
+  const a = CURRENT.accounts[idx];
+  const list = mode === "recent" ? [...a.posts].sort((x, y) => (y.ts || 0) - (x.ts || 0)) : a.M.postsByEng;
+  $(`#posts-${idx}`).innerHTML = list.slice(0, 6).map(p => postCard(p, a)).join("") || `<p class="muted">Sin posts en el período.</p>`;
+}
+function renderCuentas(r) {
+  $("#tab-cuentas").innerHTML = r.accounts.map((a, idx) => {
+    const M = a.M; const p = a.profile;
+    const notes = [...sinDatos(a), ...a.notes];
+    if (M.hiddenLikes) notes.unshift("Esta cuenta oculta los likes en algunos posts: en esos posts el engagement solo cuenta comentarios.");
+    const fmts = Object.entries(M.formats).map(([k, v]) => `<li><span>${FORMAT_ICON[k]} ${k}</span><span>${pluralize(v.n, "post")} · ${fmtShare(v.share)} · eng. ${fmtPct(v.eng)}</span></li>`).join("");
+    const maxDest = M.destinations[0]?.n || 1;
+    const dests = M.destinations.slice(0, 6).map(d => `<li style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${d.url && d.type === "Landing" ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a>` : esc(d.label)} <small>· ${esc(d.type)}</small></span><b>${d.n}</b></div><div class="dest-bar" style="width:${d.n / maxDest * 100}%"></div></li>`).join("");
+    return `<section class="card acc-section" style="${accStyle(a)}" aria-labelledby="acc-h-${idx}">
+      <div class="acc-head">
+        <span class="avatar">${imgHTML(p?.pic || a.page?.pic, a.mine ? "⭐" : "👤")}</span>
+        <div><h2 id="acc-h-${idx}">${esc(a.name)}${a.mine ? ' <span class="badge b-azul">Mi cuenta</span>' : ""}</h2>
+          <div class="muted" style="font-size:.85rem">${a.igUser ? `<a href="${esc(a.igUrl)}" target="_blank" rel="noopener">@${esc(a.igUser)}</a> · ` : ""}${M.followers != null ? fmtN(M.followers) + " seguidores" : ""}${pagesHTML(a) ? ` · Facebook: ${pagesHTML(a)}` : ""}</div></div>
+        <div class="net-pills">${netPills(a)}</div>
+      </div>
+      ${notes.length ? `<div class="notice warn"><ul style="margin:0;padding-left:1.2em">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
+      ${a.status.ig === "ok" ? `
+      <div class="stat-row">
+        <div class="stat"><b>${fmtN(M.postsCount)}</b><small>posts en ${r.days} días</small></div>
+        <div class="stat"><b>${M.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 })}</b><small>posts por semana</small></div>
+        <div class="stat"><b>${fmtPct(M.avgEng)}</b><small>engagement promedio</small></div>
+        <div class="stat"><b>${M.avgLikes != null ? fmtN(M.avgLikes) : "Ocultos"}</b><small>likes prom. ${M.avgLikes != null ? `(${fmtN(M.minLikes)}–${fmtN(M.maxLikes)})` : ""}</small></div>
+        <div class="stat"><b>${fmtN(M.avgComments)}</b><small>comentarios prom.</small></div>
+        <div class="stat"><b>${fmtN(M.avgPlays)}</b><small>reproducciones prom. (Reels)</small></div>
+      </div>
+      <div class="posts-head"><h3 style="margin:0">Posts destacados</h3>
+        <label class="muted" style="font-size:.85rem">Ordenar por <select data-sort="${idx}" aria-label="Ordenar posts de ${esc(a.name)}"><option value="eng">Más engagement</option><option value="recent">Más recientes</option></select></label></div>
+      <div class="posts-grid" id="posts-${idx}"></div>
+      <div class="cols-2">
+        <div><h4>Formatos</h4><ul class="mini-list">${fmts}</ul></div>
+        <div><h4>Temas y palabras clave</h4><div class="chips">${M.topics.map(t => `<span class="chip">${esc(t.w)} <small>×${t.n}</small></span>`).join("") || '<span class="muted">–</span>'}</div>
+          <h4 style="margin-top:12px">Hashtags</h4><div class="chips">${M.hashtags.map(h => `<span class="chip chip-w">#${esc(h.h)} <small>×${h.n}</small></span>`).join("") || '<span class="muted">–</span>'}</div></div>
+        <div><h4>Cuándo publica</h4>${heatHTML(a)}<p class="muted" style="font-size:.8rem;margin-top:6px">${M.topHours.length ? `Horarios más frecuentes: ${M.topHours.map(h => `${h.h}–${h.h + 1} h (${h.n})`).join(", ")}. Días: ${M.topDays.map(d => DAYS_ES_LONG[d.d]).join(", ")}.` : ""} Hora local de esta computadora.</p></div>
+      </div>` : ""}
+      ${a.status.ads === "ok" ? `
+      <div class="cols-2">
+        <div><h4>Anuncios activos</h4><p style="font-size:.9rem">${esc(adsCountText(a))}</p>
+          <ul class="mini-list"><li><span>Con varias versiones</span><b>${fmtN(M.adsMultiVersion)}</b></li><li><span>“Probado”</span><b>${fmtN(M.adsProven)}</b></li>
+          <li><span>Dinámicos</span><b>${fmtN(M.adsDynamic)}${M.adsDynamic ? ` · prueban ${pluralize(M.dynTexts, "texto distinto", "textos distintos")}` : ""}</b></li>
+          <li><span>Formatos (sin dinámicos)</span><b>${M.adFormats.filter(x => x.n).map(x => `${x.f} ${x.n}`).join(" · ") || "–"}</b></li>
+          <li><span>Días activo (mediana)</span><b>${fmtN(M.adsMedianDays)}</b></li>
+          <li><span>CTA</span><b>${M.ctas.slice(0, 3).map(c => `${esc(c.c)} (${c.n})`).join(" · ") || "–"}</b></li></ul>
+          <button class="btn btn-ghost btn-sm" type="button" style="margin-top:10px" data-goads="${idx}">Ver sus anuncios</button></div>
+        <div><h4>En qué programas invierte <small class="muted">(anuncios por destino)</small></h4><ul class="mini-list">${dests || "<li>–</li>"}</ul></div>
+      </div>` : ""}
+    </section>`;
+  }).join("");
+  r.accounts.forEach((a, idx) => { if (a.status.ig === "ok") renderPosts(idx, "eng"); });
+  $$("#tab-cuentas [data-sort]").forEach(s => s.addEventListener("change", () => renderPosts(Number(s.dataset.sort), s.value)));
+  $$("#tab-cuentas [data-goads]").forEach(b => b.addEventListener("click", () => { ADS_FILTER.acc = new Set([Number(b.dataset.goads)]); renderAnuncios(CURRENT); selectTab("anuncios"); window.scrollTo({ top: 0 }); }));
+}
+let ADS_FILTER = { acc: null, proven: false, sort: "days" };
+function adCard(ad, a) {
+  const media = ad.video
+    ? `<video controls preload="none" playsinline ${ad.image ? `poster="${esc(ad.image)}"` : ""} src="${esc(ad.video)}"></video>`
+    : imgHTML(ad.image, FORMAT_ICON[ad.dynamic ? "Dinámico" : ad.format]);
+  const [first, ...rest] = ad.texts;
+  return `<article class="ad" style="${accStyle(a)}">
+    <div class="thumb">${media}</div>
+    <div class="ad-body">
+      <div class="ad-acc"><span class="dot"></span>${esc(a.name)} <span class="cite" style="margin-left:auto">${ad.code}</span></div>
+      <div class="ad-badges">
+        ${ad.proven ? '<span class="badge b-coral">Probado</span>' : ""}
+        ${ad.versions > 1 ? `<span class="badge b-lav">${ad.versions} versiones</span>` : ""}
+        ${ad.dynamic ? `<span class="badge b-lav">Dinámico · ${pluralize(ad.texts.length, "texto", "textos")}</span>` : `<span class="badge b-lav">${ad.format}</span>`}
+      </div>
+      ${ad.titles[0] ? `<b>${esc(ad.titles[0])}</b>` : ""}
+      <div class="ad-text">${first ? esc(first) : '<span class="muted">Sin texto visible</span>'}</div>
+      ${rest.length ? `<details><summary>Ver ${rest.length} texto${rest.length > 1 ? "s" : ""} más que prueba</summary>${rest.map(t => `<div class="alt">${esc(t)}</div>`).join("")}</details>` : ""}
+      <div class="ad-foot">
+        <span>CTA: <b>${esc(ad.cta || "–")}</b></span>
+        <span>Destino: <b>${esc(ad.destType)}</b>${ad.link && ad.destType !== "Formulario de Meta" ? ` · <a href="${esc(ad.link)}" target="_blank" rel="noopener">${esc(trunc((ad.dest.host || "") + (ad.dest.path && ad.dest.path !== "/" ? ad.dest.path : ""), 48))}</a>` : ""}</span>
+        <span>Activo hace <b>${ad.days != null ? pluralize(ad.days, "día") : "?"}</b>${ad.start ? ` (desde ${fmtDate(ad.start)})` : ""}</span>
+        ${ad.platforms.length ? `<span>Plataformas: ${esc(ad.platforms.join(", "))}</span>` : ""}
+        ${ad.libraryUrl ? `<a href="${esc(ad.libraryUrl)}" target="_blank" rel="noopener">Ver en la Biblioteca de Anuncios</a>` : ""}
+      </div>
+    </div></article>`;
+}
+function renderAnuncios(r) {
+  const accs = r.accounts;
+  const strip = accs.map((a, i) => `<div class="card" style="${accStyle(a)}"><b>${esc(a.name)}</b><br><small>${esc(adsCountText(a))}</small>${pagesHTML(a) ? `<br><small>Página${pageList(a).length > 1 ? "s" : ""}: ${pagesHTML(a)}</small>` : ""}</div>`).join("");
+  if (!ADS_FILTER.acc) ADS_FILTER.acc = new Set(accs.map((a, i) => i));
+  let all = [];
+  accs.forEach((a, i) => { if (ADS_FILTER.acc.has(i)) for (const ad of (a.M.adsByDays || [])) all.push({ ad, a }); });
+  if (ADS_FILTER.proven) all = all.filter(x => x.ad.proven);
+  all.sort(ADS_FILTER.sort === "versions" ? (x, y) => y.ad.versions - x.ad.versions || (y.ad.days ?? 0) - (x.ad.days ?? 0) : (x, y) => (y.ad.days ?? -1) - (x.ad.days ?? -1));
+  const totalAds = accs.reduce((s, a) => s + (a.M.adsUnique || 0), 0);
+  $("#tab-anuncios").innerHTML = `
+    <div class="notice"><b>“Probado” es una señal, no un resultado.</b> La Biblioteca de Anuncios no muestra gasto ni resultados. Marcamos así a los anuncios que están en el 25% con más días activos de su propia cuenta <b>y</b> tienen más de una versión. Los anuncios con varias versiones se cuentan una sola vez. Los porcentajes y conteos son sobre la muestra analizada.</div>
+    <div class="acc-strip">${strip}</div>
+    ${totalAds ? `<div class="filters" role="group" aria-label="Filtros de anuncios">
+      ${accs.map((a, i) => a.M.adsUnique ? `<button type="button" class="fbtn" style="${accStyle(a)}" data-fa="${i}" aria-pressed="${ADS_FILTER.acc.has(i)}"><span class="dot"></span>${esc(a.name)} (${a.M.adsUnique})</button>` : "").join("")}
+      <button type="button" class="fbtn" data-fp aria-pressed="${ADS_FILTER.proven}">Solo “Probado”</button>
+      <label class="muted" style="font-size:.85rem;margin-left:auto">Ordenar <select id="adsSort" style="width:auto"><option value="days" ${ADS_FILTER.sort === "days" ? "selected" : ""}>Más días activo</option><option value="versions" ${ADS_FILTER.sort === "versions" ? "selected" : ""}>Más versiones</option></select></label>
+    </div>
+    <p class="muted" style="font-size:.85rem">Mostrando ${pluralize(all.length, "anuncio")}.</p>
+    <div class="ads-grid">${all.map(x => adCard(x.ad, x.a)).join("")}</div>` : `<p class="muted">No hay anuncios para mostrar.</p>`}`;
+  $$("#tab-anuncios [data-fa]").forEach(b => b.addEventListener("click", () => { const i = Number(b.dataset.fa); ADS_FILTER.acc.has(i) ? ADS_FILTER.acc.delete(i) : ADS_FILTER.acc.add(i); renderAnuncios(CURRENT); }));
+  $("#tab-anuncios [data-fp]")?.addEventListener("click", () => { ADS_FILTER.proven = !ADS_FILTER.proven; renderAnuncios(CURRENT); });
+  $("#adsSort")?.addEventListener("change", e => { ADS_FILTER.sort = e.target.value; renderAnuncios(CURRENT); });
+}
+function citeHTML(text, r) {
+  return esc(text).replace(/\[((?:[PA]\d\.\d+)(?:\s*[,;y]\s*[PA]\d\.\d+)*)\]/g, (m, inner) =>
+    inner.split(/\s*[,;y]\s*/).map(code => {
+      const c = r.codeMap[code];
+      return c ? `<a class="cite" href="${esc(c.url || "#")}" target="_blank" rel="noopener" title="${esc(c.label)}">${code}</a>` : `<span class="cite">${code}</span>`;
+    }).join(" "));
+}
+const INSIGHT_SECTIONS = [
+  ["contenidoQueFunciona", "1. Qué contenido funciona", "Posts por encima del promedio de su cuenta: tema, formato y gancho."],
+  ["angulosYOfertas", "2. Ángulos y ofertas en anuncios", "Promesa, becas o descuentos, fechas de inicio, CTA y destino. Cuáles corren hace más tiempo o en varias versiones."],
+  ["huecos", "3. Huecos", "Temas, formatos o ángulos que nadie está cubriendo."],
+  ["preguntasYObjeciones", "4. Preguntas y objeciones en los comentarios", "Lo que la audiencia pregunta o duda."]
+];
+function renderInsights(r) {
+  const el = $("#tab-insights");
+  if (!r.insights) {
+    el.innerHTML = `<div class="notice warn">${esc(r.insightsError || "Todavía no hay insights para este análisis.")}</div>
+      <button class="btn btn-primary" type="button" id="btnRetryIns">Generar insights</button>`;
+    $("#btnRetryIns").addEventListener("click", retryInsights);
+    return;
+  }
+  const I = r.insights;
+  el.innerHTML = `<p class="muted">Generado por Claude a partir de los datos extraídos. Cada punto cita el post (P) o anuncio (A) del que sale: tocá el código para abrirlo.</p>
+    ${INSIGHT_SECTIONS.map(([k, t, d]) => `<section class="ins-section card"><h2>${t}</h2><p class="muted" style="font-size:.85rem">${d}</p>
+      ${I[k].length ? `<ol>${I[k].map(x => `<li>${citeHTML(x, r)}</li>`).join("")}</ol>` : '<p class="muted">Sin puntos.</p>'}</section>`).join("")}
+    <section class="ins-section"><h2>5. Qué hacer esta semana</h2>
+      <div class="plan-grid">${I.planSemana.map((p, i) => `<div class="card plan-card"><h3 style="color:var(--gaia-tinta)">${i + 1}. ${esc(p.titulo || "Pieza")}</h3><dl>
+        ${p.gancho ? `<div><dt>Gancho</dt><dd>${citeHTML(p.gancho, r)}</dd></div>` : ""}
+        ${p.formato ? `<div><dt>Formato</dt><dd>${esc(p.formato)}</dd></div>` : ""}
+        ${p.cta ? `<div><dt>CTA</dt><dd>${esc(p.cta)}</dd></div>` : ""}
+        ${p.porque ? `<div><dt>Por qué</dt><dd>${citeHTML(p.porque, r)}</dd></div>` : ""}</dl></div>`).join("") || '<p class="muted">Sin piezas.</p>'}</div></section>
+    <button class="btn btn-ghost btn-sm" type="button" id="btnRetryIns">Volver a generar insights</button>`;
+  $("#btnRetryIns").addEventListener("click", retryInsights);
+}
+async function retryInsights() {
+  const r = CURRENT; if (!r) return;
+  if (!getKeys().anthropic) { openSettings(); return; }
+  const btn = $("#btnRetryIns"); btn.disabled = true; btn.textContent = "Generando… (puede tardar 1 min)";
+  try { r.insights = await generateInsights(r); r.insightsError = null; updateHistory(r); }
+  catch (e) { r.insightsError = e.message; toast(e.message, 6000); }
+  renderInsights(r);
+}
+function insightsText(r) {
+  const I = r.insights; if (!I) return "";
+  const lines = [`Insights · ${r.client || "Análisis de competencia"} · ${fmtDate(r.createdAt)}`, ""];
+  for (const [k, t] of INSIGHT_SECTIONS) { lines.push(t); I[k].forEach(x => lines.push("- " + x)); lines.push(""); }
+  lines.push("5. Qué hacer esta semana");
+  I.planSemana.forEach((p, i) => { lines.push(`${i + 1}. ${p.titulo || ""}`); if (p.gancho) lines.push(`   Gancho: ${p.gancho}`); if (p.formato) lines.push(`   Formato: ${p.formato}`); if (p.cta) lines.push(`   CTA: ${p.cta}`); if (p.porque) lines.push(`   Por qué: ${p.porque}`); });
+  lines.push("", "Códigos: P = post de Instagram, A = anuncio. " + Object.entries(r.codeMap).filter(([c]) => (JSON.stringify(I)).includes(c)).map(([c, v]) => `${c}: ${v.url}`).join(" · "));
+  return lines.join("\n");
+}
+
+/* =====================================================================
+   PDF
+   ===================================================================== */
+function pdfClean(s) {
+  return String(s ?? "")
+    .replace(/[‘’‚′]/g, "'").replace(/[“”„″]/g, '"')
+    .replace(/[–—−]/g, "-").replace(/…/g, "...").replace(/[   ]/g, " ")
+    .replace(/[•·]/g, "-").replace(/×/g, "x")
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, "")
+    .replace(/[^\x09\x0A\x0D\x20-\x7E¡-ÿ]/g, "")
+    .replace(/[ \t]{2,}/g, " ").trim();
+}
+function downloadPDF() {
+  const r = CURRENT; if (!r) return;
+  const lib = window.jspdf;
+  if (!lib?.jsPDF) { toast("No se pudo cargar el generador de PDF. Revisá la conexión a internet y recargá la página.", 6000); return; }
+  const doc = new lib.jsPDF({ unit: "mm", format: "a4" });
+  const W = 210, H = 297, M = 16, CW = W - 2 * M;
+  const C = { violeta: [91, 75, 219], tinta: [15, 30, 58], azul: [20, 163, 246], coral: [255, 122, 89], lav: [236, 234, 253], sec: [87, 98, 117], borde: [218, 214, 247] };
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  let y = M;
+  const ensure = h => { if (y + h > H - M - 6) { doc.addPage(); y = M; } };
+  const setF = (style, size, color) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color); };
+  const h1 = t => { ensure(16); setF("bold", 18, C.violeta); doc.text(pdfClean(t), M, y + 6); y += 12; };
+  const h2 = (t, dotColor) => { ensure(14); setF("bold", 13, C.violeta); let x = M; if (dotColor) { doc.setFillColor(...dotColor); doc.circle(M + 1.8, y + 3.3, 1.8, "F"); x = M + 6; } doc.text(pdfClean(t), x, y + 5); y += 9; };
+  const h3 = t => { ensure(10); setF("bold", 10.5, C.tinta); doc.text(pdfClean(t), M, y + 4); y += 6.5; };
+  const para = (t, o = {}) => {
+    setF(o.bold ? "bold" : "normal", o.size || 9.5, o.color || C.tinta);
+    const ind = o.indent || 0;
+    const lines = doc.splitTextToSize(pdfClean(t), CW - ind);
+    for (const ln of lines) { ensure(5); doc.text(ln, M + ind, y + 3.8); y += 4.5; }
+    y += o.after ?? 1.2;
+  };
+  const bullet = (t, o = {}) => {
+    setF("normal", o.size || 9.5, C.tinta);
+    const lines = doc.splitTextToSize(pdfClean(t), CW - 5);
+    lines.forEach((ln, i) => { ensure(5); if (i === 0) { doc.setFillColor(...(o.dot || C.violeta)); doc.circle(M + 1.2, y + 2.6, 0.8, "F"); } doc.text(ln, M + 4.5, y + 3.8); y += 4.5; });
+    y += 1.2;
+  };
+  const table = (head, rows, widths) => {
+    const pad = 2, lh = 4;
+    const drawHead = () => {
+      setF("bold", 8.5, C.tinta);
+      const hl = head.map((h, i) => doc.splitTextToSize(pdfClean(h), widths[i] - 2 * pad));
+      const hh = Math.max(...hl.map(l => l.length)) * lh + 2 * pad;
+      ensure(hh + 8);
+      doc.setFillColor(...C.azul); doc.rect(M, y, CW, hh, "F");
+      let x = M; hl.forEach((l, i) => { doc.text(l, x + pad, y + pad + 3); x += widths[i]; });
+      y += hh;
+    };
+    drawHead();
+    rows.forEach((row, ri) => {
+      setF("normal", 8.5, C.tinta);
+      const cl = row.map((c, i) => doc.splitTextToSize(pdfClean(c), widths[i] - 2 * pad));
+      const rh = Math.max(...cl.map(l => l.length)) * lh + 2 * pad;
+      if (y + rh > H - M - 6) { doc.addPage(); y = M; drawHead(); setF("normal", 8.5, C.tinta); }
+      if (ri % 2) { doc.setFillColor(...C.lav); doc.rect(M, y, CW, rh, "F"); }
+      let x = M; cl.forEach((l, i) => { doc.setFont("helvetica", i === 0 ? "bold" : "normal"); doc.text(l, x + pad, y + pad + 3); x += widths[i]; });
+      doc.setDrawColor(...C.borde); doc.line(M, y + rh, M + CW, y + rh);
+      y += rh;
+    });
+    y += 4;
+  };
+
+  // Portada
+  doc.setFillColor(...C.violeta); doc.rect(0, 0, W, 6, "F");
+  y = 50;
+  setF("bold", 11, C.sec); doc.text("GAIA LEADS", M, y); y += 14;
+  setF("bold", 26, C.violeta); doc.text(doc.splitTextToSize(pdfClean(`Análisis de competencia — ${fmtDate(r.createdAt)}`), CW), M, y); y += 24;
+  if (r.client) { setF("normal", 14, C.tinta); doc.text(pdfClean(`Cliente: ${r.client}`), M, y); y += 10; }
+  setF("normal", 11, C.sec); doc.text(pdfClean(`Período analizado: últimos ${r.days} días`), M, y); y += 14;
+  setF("bold", 11, C.tinta); doc.text("Cuentas analizadas", M, y); y += 7;
+  r.accounts.forEach(a => { doc.setFillColor(...hexRgb(SLOTS[a.slotIndex].hex)); doc.circle(M + 2, y - 1.3, 2, "F"); setF("normal", 11, C.tinta); doc.text(pdfClean(`${a.name}${a.mine ? " (mi cuenta)" : ""}${a.igUser ? "  ·  @" + a.igUser : ""}`), M + 7, y); y += 7; });
+  if (r.demo) { y += 6; para("Datos de ejemplo inventados, solo para demostración.", { color: C.sec }); }
+  setF("normal", 8.5, C.sec);
+  doc.text(doc.splitTextToSize("Fuentes: datos públicos de Instagram y de la Biblioteca de Anuncios de Meta (extraídos con Apify). Insights generados con Claude. La Biblioteca de Anuncios no muestra gasto ni resultados: 'Probado' es una señal, no un resultado.", CW), M, H - 30);
+
+  // Resumen
+  doc.addPage(); y = M;
+  h1("Resumen ejecutivo");
+  const n = r.accounts.length, first = 46, colW = (CW - first) / n;
+  const tRows = [
+    ["Seguidores", a => fmtN(a.M.followers)],
+    ["Posts analizados", a => a.status.ig === "ok" ? fmtN(a.M.postsCount) : a.status.ig === "error" ? "Error: " + trunc(a.igError, 90) : igStatusShort(a)],
+    ["Posts por semana", a => a.status.ig === "ok" ? a.M.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 }) : "-"],
+    ["Engagement promedio", a => fmtPct(a.M.avgEng)],
+    ["Likes promedio (rango)", a => a.M.avgLikes != null ? `${fmtN(a.M.avgLikes)} (${fmtN(a.M.minLikes)}-${fmtN(a.M.maxLikes)})` : (a.M.hiddenLikes ? "Ocultos" : "-")],
+    ["Comentarios promedio", a => a.M.postsCount ? fmtN(a.M.avgComments) : "-"],
+    ["Reproducciones prom. (Reels)", a => fmtN(a.M.avgPlays)],
+    ["Formato más usado", a => a.M.topFormat || "-"],
+    ["Formato con más engagement", a => a.M.bestFormat || "-"],
+    ["Temas principales", a => a.M.topics.slice(0, 3).map(t => t.w).join(", ") || "-"],
+    ["Anuncios activos", a => adsCountText(a, true)],
+    ["Anuncios 'Probado'", a => a.status.ads === "ok" ? fmtN(a.M.adsProven) : "-"],
+    ["Destino principal", a => a.M.destinations[0]?.label || "-"]
+  ];
+  table(["Métrica", ...r.accounts.map(a => a.name)], tRows.map(([l, fn]) => [l, ...r.accounts.map(fn)]), [first, ...r.accounts.map(() => colW)]);
+  para("Engagement = (likes + comentarios) / seguidores, promedio por post del período. Los conteos y porcentajes de anuncios son sobre la muestra analizada.", { size: 8, color: C.sec });
+
+  // Por cuenta
+  doc.addPage(); y = M;
+  h1("Análisis por competidor");
+  for (const a of r.accounts) {
+    const Mx = a.M;
+    ensure(30);
+    h2(a.name + (a.mine ? " (mi cuenta)" : ""), hexRgb(SLOTS[a.slotIndex].hex));
+    const sd = sinDatos(a); sd.forEach(t => para(t, { color: C.sec, size: 8.5 }));
+    if (a.status.ig === "ok") {
+      para(`${a.igUser ? "@" + a.igUser + " · " : ""}${fmtN(Mx.followers)} seguidores · ${fmtN(Mx.postsCount)} posts en ${r.days} días (${Mx.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 })} por semana) · engagement promedio ${fmtPct(Mx.avgEng)}${Mx.hiddenLikes ? " (oculta likes en algunos posts)" : ""}`);
+      para(`Formatos: ${Object.entries(Mx.formats).filter(([, v]) => v.n).map(([k, v]) => `${k} ${fmtShare(v.share)} (eng. ${fmtPct(v.eng)})`).join(" · ") || "-"}`);
+      if (Mx.topics.length) para(`Temas: ${Mx.topics.slice(0, 8).map(t => t.w).join(", ")}`);
+      if (Mx.hashtags.length) para(`Hashtags: ${Mx.hashtags.slice(0, 6).map(h => "#" + h.h).join(" ")}`);
+      if (Mx.topHours.length) para(`Cuándo publica: ${Mx.topDays.map(d => DAYS_ES_LONG[d.d]).join(", ")}; ${Mx.topHours.map(h => `${h.h}-${h.h + 1} h`).join(", ")}`);
+      if (Mx.postsByEng.length) {
+        h3("Posts con más engagement");
+        Mx.postsByEng.slice(0, 3).forEach(p => bullet(`[${p.code}] ${p.format} · ${fmtPct(p.eng)}${p.mult != null ? ` (${fmtX(p.mult)} el promedio)` : ""} · ${p.likes == null ? "likes ocultos" : fmtN(p.likes) + " likes"} · ${fmtN(p.comments)} comentarios${p.plays != null ? ` · ${fmtN(p.plays)} reproducciones` : ""} · ${fmtDateShort(p.ts)}: ${trunc(p.caption, 160)}`, { dot: hexRgb(SLOTS[a.slotIndex].hex) }));
+      }
+    }
+    if (a.status.ads === "ok") {
+      h3("Anuncios activos");
+      const pgs = pageList(a).filter(p => p.pageId && p.pageId !== "demo");
+      if (pgs.length) para(`Página${pgs.length > 1 ? "s" : ""} de Facebook: ${pgs.map(p => `${p.name || p.label || "Página"} (ID ${p.pageId}${pgs.length > 1 && p.total != null ? `, ${fmtN(p.total)} activos` : ""})`).join(" · ")}`, { size: 8.5, color: C.sec });
+      para(`${adsCountText(a)}. Con varias versiones: ${Mx.adsMultiVersion} · Probado: ${Mx.adsProven} · Dinámicos: ${Mx.adsDynamic}${Mx.adsDynamic ? ` (prueban ${Mx.dynTexts} textos distintos)` : ""} · Mediana de días activo: ${fmtN(Mx.adsMedianDays)}`);
+      if (Mx.destinations.length) para(`En qué programas invierte: ${Mx.destinations.slice(0, 5).map(d => `${d.label} (${d.n})`).join(" · ")}`);
+      Mx.adsByDays.slice(0, 3).forEach(ad => bullet(`[${ad.code}] ${ad.days != null ? ad.days + " días activo" : ""}${ad.versions > 1 ? ` · ${ad.versions} versiones` : ""}${ad.proven ? " · Probado" : ""} · CTA ${ad.cta || "-"} · ${ad.destType}: ${trunc(ad.texts[0] || ad.titles[0] || "", 170)}`, { dot: hexRgb(SLOTS[a.slotIndex].hex) }));
+    }
+    y += 4;
+  }
+
+  // Insights
+  doc.addPage(); y = M;
+  h1("Insights y recomendaciones");
+  if (!r.insights) para(r.insightsError || "Sin insights generados.", { color: C.sec });
+  else {
+    for (const [k, t] of INSIGHT_SECTIONS) { h2(t); (r.insights[k].length ? r.insights[k] : ["Sin puntos."]).forEach(x => bullet(x)); y += 2; }
+    h2("5. Qué hacer esta semana");
+    r.insights.planSemana.forEach((p, i) => {
+      ensure(20); h3(`${i + 1}. ${p.titulo || "Pieza"}`);
+      if (p.gancho) para(`Gancho: ${p.gancho}`, { indent: 4, after: 0.4 });
+      if (p.formato) para(`Formato: ${p.formato}`, { indent: 4, after: 0.4 });
+      if (p.cta) para(`CTA: ${p.cta}`, { indent: 4, after: 0.4 });
+      if (p.porque) para(`Por qué: ${p.porque}`, { indent: 4, after: 2 });
+    });
+    para("P = post de Instagram, A = anuncio de la Biblioteca de Anuncios. Los códigos coinciden con los del reporte web.", { size: 8, color: C.sec });
+  }
+
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i); setF("normal", 7.5, C.sec);
+    doc.text(pdfClean(`Gaia Leads · Análisis de competencia${r.client ? " · " + r.client : ""}`), M, H - 8);
+    doc.text(`${i} / ${pages}`, W - M, H - 8, { align: "right" });
+  }
+  const slug = s => pdfClean(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  doc.save(`analisis-competencia${r.client ? "-" + slug(r.client) : ""}-${new Date(r.createdAt).toISOString().slice(0, 10)}.pdf`);
+}
+
+/* =====================================================================
+   HISTORIAL
+   ===================================================================== */
+function serializeReport(r) {
+  return {
+    ...r, codeMap: undefined,
+    accounts: r.accounts.map(a => { const { M, candidates, ...rest } = a; return { ...rest, posts: (a.posts || []).map(p => ({ ...p, commentTexts: p.commentTexts.slice(0, 6) })) }; })
+  };
+}
+function saveHistory(r) {
+  if (r.demo) return;
+  let h = LS.get("gaia_history", []);
+  h = [serializeReport(r), ...h.filter(x => x.id !== r.id)].slice(0, CFG.HISTORY_MAX);
+  while (h.length && !LS.set("gaia_history", h)) h.pop();
+  if (!h.length) toast("No hay espacio en el navegador para guardar este análisis en el historial.");
+}
+function updateHistory(r) { if (r.demo) return; const h = LS.get("gaia_history", []); if (h.some(x => x.id === r.id)) saveHistory(r); }
+function openHistory() {
+  const h = LS.get("gaia_history", []);
+  $("#histList").innerHTML = h.length ? h.map(x => `<div class="hist-item"><div><b>${esc(x.client || "Sin cliente")}</b> · ${fmtDate(x.createdAt)}<br><small>${esc(x.accounts.map(a => a.name).join(", "))} · ${x.days} días</small></div>
+    <div style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" type="button" data-hopen="${x.id}">Abrir</button><button class="btn btn-ghost btn-sm" type="button" data-hdel="${x.id}">Borrar</button></div></div>`).join("")
+    : `<p class="muted">Todavía no hay análisis guardados.</p>`;
+  $$("#histList [data-hopen]").forEach(b => b.addEventListener("click", () => {
+    const r = LS.get("gaia_history", []).find(x => x.id === b.dataset.hopen); if (!r) return;
+    closeModals(); ADS_FILTER = { acc: null, proven: false, sort: "days" }; openReport(computeReport(r));
+  }));
+  $$("#histList [data-hdel]").forEach(b => b.addEventListener("click", () => { LS.set("gaia_history", LS.get("gaia_history", []).filter(x => x.id !== b.dataset.hdel)); openHistory(); }));
+  $("#mHistory").classList.remove("hidden");
+}
+
+/* =====================================================================
+   CONFIGURACIÓN (modal)
+   ===================================================================== */
+function refreshBanner() {
+  const k = getKeys();
+  const miss = [!k.apify && "Apify", !k.anthropic && "Anthropic"].filter(Boolean);
+  $("#keysBanner").classList.toggle("hidden", !miss.length);
+  $("#keysBannerText").textContent = miss.length === 2 ? "Falta configurar tus API keys de Apify y Anthropic para analizar cuentas reales." : `Falta configurar tu API key de ${miss[0]}${miss[0] === "Anthropic" ? " para generar los insights" : " para extraer datos"}.`;
+}
+function openSettings() {
+  const k = getKeys();
+  $("#kApify").value = k.apify; $("#kAnth").value = k.anthropic; $("#testOut").innerHTML = "";
+  const n = Object.keys(LS.get("gaia_fb_links", {})).length;
+  $("#linksInfo").textContent = n ? `Páginas de Facebook vinculadas a cuentas de Instagram: ${n}. Se reutilizan para no pagar la búsqueda de nuevo.` : "";
+  $("#btnForgetLinks").classList.toggle("hidden", !n);
+  $("#mSettings").classList.remove("hidden");
+  setTimeout(() => $("#kApify").focus(), 50);
+}
+function closeModals() { $$(".modal").forEach(m => { if (m.id !== "mPage") m.classList.add("hidden"); }); }
+async function testConnection() {
+  const apify = $("#kApify").value.trim(), anth = $("#kAnth").value.trim();
+  const out = $("#testOut"); out.innerHTML = "<div>Probando…</div>";
+  const res = [];
+  if (!apify) res.push(["bad", "Apify: falta el token."]);
+  else {
+    try {
+      const r = await fetch("https://api.apify.com/v2/users/me", { headers: { Authorization: "Bearer " + apify } });
+      const j = await r.json().catch(() => ({}));
+      res.push(r.ok ? ["", `Apify: conectado como ${j.data?.username || "usuario"} (plan ${j.data?.plan?.id || "?"}).`] : ["bad", `Apify: ${r.status === 401 ? "el token no es válido" : j.error?.message || "error " + r.status}.`]);
+    } catch (e) { res.push(["bad", "Apify: no se pudo conectar (" + e.message + ")."]); }
+  }
+  if (!anth) res.push(["bad", "Anthropic: falta la key."]);
+  else {
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST", headers: { "x-api-key": anth, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "content-type": "application/json" },
+        body: JSON.stringify({ model: CFG.CLAUDE_MODEL, max_tokens: 5, messages: [{ role: "user", content: "Responde solo: ok" }] })
+      });
+      const j = await r.json().catch(() => ({}));
+      res.push(r.ok ? ["", `Anthropic: la key funciona (modelo ${CFG.CLAUDE_MODEL}).`] : ["bad", `Anthropic: ${r.status === 401 ? "la key no es válida" : j.error?.message || "error " + r.status}.`]);
+    } catch (e) { res.push(["bad", "Anthropic: no se pudo conectar (" + e.message + ")."]); }
+  }
+  out.innerHTML = res.map(([c, t]) => `<div class="${c}">${c ? "✗" : "✓"} ${esc(t)}</div>`).join("");
+}
+
+/* =====================================================================
+   DATOS DE EJEMPLO
+   ===================================================================== */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function buildDemo() {
+  const rnd = mulberry32(20261201);
+  const now = Date.now(), DAY = 864e5;
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  const commonQ = ["¿Cuánto cuesta?", "¿Hay becas?", "¿El certificado tiene validez oficial?", "¿Los horarios son flexibles? Trabajo de día", "Info por privado porfa", "¿Sirve si arranco de cero?", "¿Cuándo empieza la próxima cohorte?", "¿Se puede pagar en cuotas?", "Me encantó 🙌", "Excelente contenido", "¿Las clases quedan grabadas?", "¿Hay que tener título secundario?"];
+  const defs = [
+    { slot: 0, name: "Academia Nexo", user: "academianexo", followers: 18400, domain: "academianexo.com", page: "Academia Nexo",
+      themes: ["Calendario de contenidos para tu marca", "3 métricas que sí importan en Instagram", "Cómo escribir un buen brief", "Errores al delegar las redes", "Qué hace un community manager en un día", "Checklist para lanzar una campaña", "Caso real: cliente que duplicó consultas", "Herramientas gratis para diseñar posts"],
+      tags: ["marketingdigital", "communitymanager", "cursosonline", "academianexo"],
+      hero: [{ format: "Carrusel", cap: "Plantilla GRATIS: calendario de contenidos para todo enero 📅 Guardalo y comentá CALENDARIO para recibirlo.", mult: 3.4, q: ["CALENDARIO", "CALENDARIO 🙏", "¿Sirve para marcas chicas?", "¿Lo tienen en Notion?"] }],
+      ads: [
+        { days: 118, v: 3, t: ["Convertite en community manager en 12 semanas. Clases en vivo + práctica con marcas reales. Cupos limitados."], cta: "Más información", link: "https://academianexo.com/community-manager" },
+        { days: 44, v: 1, t: ["Clase gratuita: cómo armar tu calendario de contenidos. Jueves 19 h por Zoom."], cta: "Registrarte", link: "https://academianexo.com/clase-gratis" },
+        { days: 12, v: 1, t: ["Últimos lugares para la cohorte de enero. Consultá por WhatsApp."], cta: "Enviar mensaje", link: "https://wa.me/5491100000000" }
+      ], total: 6 },
+    { slot: 1, name: "Código Austral", user: "codigoaustral", followers: 42700, domain: "codigoaustral.dev", page: "Código Austral Bootcamp",
+      themes: ["Qué lenguaje aprender primero", "Un día en la vida de un dev junior", "Proyecto final de la cohorte", "Preguntas de entrevista técnica", "Cuánto gana un programador junior", "Git explicado fácil", "Cómo armar tu portfolio", "Mitos sobre aprender a programar"],
+      tags: ["programacion", "bootcamp", "desarrolloweb", "codigoaustral"],
+      hero: [{ format: "Reel", cap: "De mozo a desarrollador en 9 meses: la historia de Martín 👨‍💻 Hoy trabaja en una fintech y nos cuenta cómo lo hizo.", mult: 4.1, plays: 214000, q: ["¿Sirve si arranco de cero?", "¿Cuánto cuesta?", "¿Hay becas?", "¿Los horarios son flexibles? Trabajo de día", "Qué inspiración!!"] },
+        { format: "Carrusel", cap: "Cuánto gana un programador junior en 2026 (datos reales de nuestros egresados) 💸", mult: 2.6, q: ["¿Es en dólares?", "¿Y sin inglés?", "¿Consiguen trabajo todos?"] }],
+      ads: [
+        { days: 212, v: 4, dyn: true, t: ["Aprendé a programar desde cero y conseguí tu primer trabajo IT. Beca del 40% hasta el 15/12.", "¿Trabajás de día? Cursá de noche. Bootcamp Full Stack con salida laboral.", "De cero a dev en 9 meses. Inicio 12 de enero. Cupos limitados.", "Bootcamp Full Stack: 9 meses, mentorías 1 a 1 y bolsa de trabajo."], cta: "Más información", link: "https://codigoaustral.dev/full-stack" },
+        { days: 160, v: 3, t: ["Beca del 40% para la cohorte de enero. Aplicá antes del 15/12."], cta: "Aplicar ahora", link: "https://codigoaustral.dev/becas" },
+        { days: 95, v: 2, t: ["Clase abierta: tu primera página web en 60 minutos. Sin experiencia previa."], cta: "Registrarte", link: "https://codigoaustral.dev/clase-abierta" },
+        { days: 61, v: 1, t: ["Data Analytics: aprendé SQL, Python y Power BI en 16 semanas."], cta: "Más información", link: "https://codigoaustral.dev/data-analytics" },
+        { days: 30, v: 1, t: ["Hablá con un asesor y armá tu plan de estudio."], cta: "Enviar mensaje", link: "https://wa.me/5491100000001" },
+        { days: 9, v: 1, t: ["Black Friday: 50% off en la inscripción solo hasta el lunes."], cta: "Más información", link: "https://codigoaustral.dev/full-stack" }
+      ], total: 64 },
+    { slot: 2, name: "Lingua Viva", user: "linguaviva.online", followers: 27900, domain: "linguaviva.com", page: "Lingua Viva Idiomas",
+      themes: ["Frases para tu primera entrevista en inglés", "Diferencias entre inglés británico y americano", "Cómo practicar speaking sin vergüenza", "Phrasal verbs del día a día", "Test de nivel en 2 minutos", "Series para aprender inglés", "Pronunciación que confunde", "Inglés para viajar"],
+      tags: ["ingles", "aprenderingles", "idiomas", "linguaviva"],
+      hero: [{ format: "Carrusel", cap: "10 errores que delatan que aprendiste inglés con el traductor 😅 ¿Cuántos cometés?", mult: 3.2, q: ["Todos jajaja", "¿Tienen clases para adultos?", "¿Cuánto sale el mes?", "¿Las clases quedan grabadas?"] }],
+      ads: [
+        { days: 140, v: 3, t: ["Hablá inglés con confianza en 6 meses. Clases en vivo en grupos de 6. Test de nivel gratis."], cta: "Más información", link: "https://linguaviva.com/test-de-nivel" },
+        { days: 75, v: 2, dyn: true, t: ["Inglés para tu trabajo: reuniones, mails y entrevistas.", "¿Te trabás al hablar en inglés? Practicá con profes nativos.", "Primer mes al 50%."], cta: "Registrarte", link: "" },
+        { days: 33, v: 1, t: ["Portugués intensivo para el verano. Inicio 5 de enero."], cta: "Más información", link: "https://linguaviva.com/portugues" },
+        { days: 15, v: 1, t: ["Escribinos y te armamos un plan a tu medida."], cta: "Enviar mensaje", link: "https://wa.me/5491100000002" }
+      ], total: 41 },
+    { slot: 3, name: "Escuela Brío", user: "escuelabrio", followers: 15300, domain: "escuelabrio.com", page: "Escuela Brío · Diseño UX/UI",
+      themes: ["Antes y después de un rediseño", "Qué es UX y qué es UI", "Portfolio que consigue entrevistas", "Figma: atajos que te ahorran horas", "Investigación con usuarios en 1 día", "Cómo presentar un caso de estudio", "Errores de accesibilidad comunes", "Salida laboral en diseño"],
+      tags: ["uxui", "disenoux", "figma", "escuelabrio"],
+      hero: [{ format: "Reel", cap: "Rediseñamos la app de un banco en 60 segundos ⚡ ¿Cuál preferís, la de antes o la nuestra?", mult: 3.8, plays: 96000, q: ["La nueva 100%", "¿Esto se aprende en el curso?", "¿Hay que saber dibujar?", "¿Cuánto dura la carrera?"] }],
+      ads: [
+        { days: 88, v: 2, t: ["Diseño UX/UI con proyectos reales para tu portfolio. 20 semanas. Inicio en marzo."], cta: "Más información", link: "https://escuelabrio.com/ux-ui" },
+        { days: 21, v: 1, t: ["Workshop gratuito de Figma: diseñá tu primera pantalla."], cta: "Registrarte", link: "https://escuelabrio.com/workshop-figma" }
+      ], total: 9 }
+  ];
+  const accounts = defs.map(d => {
+    const posts = [];
+    const nPosts = 10 + Math.floor(rnd() * 6);
+    const base = d.followers * (0.012 + rnd() * 0.01);
+    d.hero.forEach((h, i) => {
+      const inter = base * h.mult;
+      const comments = Math.round(inter * 0.07);
+      posts.push({ id: `${d.user}-h${i}`, url: "#", format: h.format, caption: h.cap + "\n\n" + d.tags.map(t => "#" + t).join(" "), likes: Math.round(inter - comments), comments,
+        plays: h.format === "Reel" ? h.plays : null, ts: now - Math.floor(rnd() * 25 + 2) * DAY + Math.floor(rnd() * 10 + 9) * 36e5, image: "", hashtags: d.tags,
+        commentTexts: [...h.q, pick(commonQ)], owner: d.user, collab: false, pinned: false });
+    });
+    for (let i = posts.length; i < nPosts; i++) {
+      const format = pick(["Reel", "Reel", "Carrusel", "Carrusel", "Imagen"]);
+      const inter = base * (0.45 + rnd() * 1.1);
+      const comments = Math.round(inter * (0.03 + rnd() * 0.04));
+      const day = Math.floor(rnd() * 29);
+      const hour = pick([9, 11, 12, 13, 17, 18, 18, 19, 20, 21]);
+      posts.push({ id: `${d.user}-${i}`, url: "#", format, caption: `${pick(d.themes)} ${pick(["👇", "✨", "📌", "💡", ""])}\n${pick(["Guardalo para después.", "Contanos en comentarios.", "Link en la bio.", "Compartilo con quien lo necesite."])}\n\n${d.tags.slice(0, 3).map(t => "#" + t).join(" ")}`,
+        likes: Math.round(inter - comments), comments, plays: format === "Reel" ? Math.round(inter * (8 + rnd() * 10)) : null,
+        ts: now - day * DAY - (24 - hour) * 36e5, image: "", hashtags: d.tags.slice(0, 3), commentTexts: [pick(commonQ), pick(commonQ), pick(commonQ)], owner: d.user, collab: false, pinned: false });
+    }
+    const ads = d.ads.map((x, i) => {
+      const link = x.link; const dt = destType(link, x.cta === "Registrarte" && !link ? "SIGN_UP" : x.cta === "Enviar mensaje" ? "WHATSAPP_MESSAGE" : "LEARN_MORE");
+      return { id: `${d.user}-ad${i}`, collationId: `${d.user}-c${i}`, versions: x.v, pageId: "demo", pageName: d.page, pagePic: "", dynamic: !!x.dyn,
+        format: x.dyn ? "Imagen" : pick(["Imagen", "Imagen", "Video", "Carrusel"]), texts: x.t, titles: [], cta: x.cta, ctaType: "", link, destType: dt, dest: destKey(link, dt),
+        image: "", video: "", start: now - x.days * DAY, platforms: ["facebook", "instagram"], libraryUrl: "" };
+    });
+    return {
+      slotIndex: d.slot, slot: SLOTS[d.slot].key, mine: !!SLOTS[d.slot].mine, name: d.name, igUser: d.user, igUrl: "#", fb: null, country: "AR", liUrl: "",
+      profile: { username: d.user, fullName: d.name, followers: d.followers, bio: "", externalUrls: ["https://" + d.domain], pic: "", isPrivate: false },
+      posts, ads, adsTotal: d.total, adsSampleCount: ads.reduce((s, a) => s + a.versions, 0), page: { name: d.page, pageId: "demo" },
+      status: { ig: "ok", ads: "ok", li: d.slot === 1 ? "proximamente" : "sin-url" }, notes: []
+    };
+  });
+  const report = { id: "demo", createdAt: now, client: "Academia Nexo (ejemplo)", days: 30, adLimit: "30", doPosts: true, doAds: true, accounts, insights: null, insightsError: null, cost: 0, demo: true };
+  computeReport(report);
+  report.insights = {
+    contenidoQueFunciona: [
+      "Las historias de transformación con nombre propio son el contenido con más engagement de todo el nicho: el reel de Martín (de mozo a desarrollador) de Código Austral llegó a 214.000 reproducciones y 4,1x el promedio de su cuenta [P1.1].",
+      "Los carruseles de “errores” funcionan como gancho de identificación: Lingua Viva logró 3,2x su promedio con “10 errores que delatan que aprendiste inglés con el traductor”, y los comentarios son gente contando cuántos comete [P2.1].",
+      "El antes/después rápido es el formato ganador en diseño: “Rediseñamos la app de un banco en 60 segundos” de Escuela Brío duplicó con creces su promedio y abre una pregunta de opinión (¿cuál preferís?) que empuja comentarios [P3.1].",
+      "Tu mejor post es un recurso descargable con palabra clave en comentarios (CALENDARIO): 3,4x tu promedio [P0.1]. Es tu formato más fuerte y lo usás poco.",
+      "Los datos de salario/salida laboral generan debate: el carrusel de sueldos junior de Código Austral es su segundo mejor post, con preguntas sobre dólares e inglés [P1.2]."
+    ],
+    angulosYOfertas: [
+      "Código Austral sostiene una beca del 40% con fecha límite (15/12) en dos anuncios: el dinámico que lleva 212 días con 4 versiones y el de becas con 160 días y 3 versiones [A1.1] [A1.2]. Es la señal más fuerte del nicho: urgencia + descuento + inicio con fecha.",
+      "El anuncio dinámico de Código Austral prueba 4 promesas distintas (primer trabajo IT, cursar de noche, de cero a dev en 9 meses, mentorías) [A1.1]: están testeando qué objeción pesa más.",
+      "Lingua Viva lidera con un test de nivel gratis como puerta de entrada y lleva 140 días activo con 3 versiones [A2.1]. Su dinámico manda a un formulario de Meta sin landing [A2.2].",
+      "WhatsApp aparece como destino en 3 de las 4 cuentas, pero siempre en anuncios recientes y de una sola versión [A0.3] [A1.5] [A2.4]: todavía no parece un canal consolidado.",
+      "Escuela Brío casi no invierte: 9 anuncios activos y el principal lleva 88 días con 2 versiones [A3.1]. Es el competidor con menos presión publicitaria."
+    ],
+    huecos: [
+      "Nadie muestra testimonios de egresados en anuncios: los testimonios solo aparecen en orgánico [P1.1] y ninguno de los anuncios analizados los usa.",
+      "Ninguna cuenta responde en contenido las objeciones de precio y cuotas, que aparecen en los comentarios de todas [P1.1] [P2.1].",
+      "Nadie usa formatos de comparación (curso vs. aprender solo, online vs. presencial), a pesar de que el antes/después funciona muy bien [P3.1].",
+      "Tus competidores no hablan de empleabilidad con datos propios, salvo Código Austral [P1.2]: en marketing digital ese ángulo está libre."
+    ],
+    preguntasYObjeciones: [
+      "Precio y formas de pago: “¿Cuánto cuesta?” y “¿Se puede pagar en cuotas?” se repiten en las 4 cuentas [P1.1] [P2.1].",
+      "Tiempo: “¿Los horarios son flexibles? Trabajo de día” y “¿Las clases quedan grabadas?” [P1.1] [P2.1].",
+      "Nivel de entrada: “¿Sirve si arranco de cero?” y “¿Hay que saber dibujar?” [P1.1] [P3.1].",
+      "Validez: “¿El certificado tiene validez oficial?” aparece en varias cuentas y nadie lo responde en un post."
+    ],
+    planSemana: [
+      { titulo: "Historia de un alumno con nombre propio", gancho: "“De recepcionista a community manager en 12 semanas: lo que hizo Sofía” (mismo esquema que [P1.1])", formato: "Reel de 45–60 s con subtítulos", cta: "Comentá CM y te mandamos el programa", porque: "Es el formato con más engagement del nicho [P1.1] y en marketing digital nadie lo está haciendo." },
+      { titulo: "Nuevo recurso descargable con palabra clave", gancho: "“Plantilla gratis: 30 ideas de posts para enero”", formato: "Carrusel de 7 slides", cta: "Comentá IDEAS para recibirla", porque: "Repite tu mejor post [P0.1] (3,4x tu promedio)." },
+      { titulo: "Carrusel de errores", gancho: "“7 errores que delatan que tus redes las maneja tu sobrino”", formato: "Carrusel", cta: "Guardalo y compartilo", porque: "Mismo mecanismo de identificación que [P2.1]." },
+      { titulo: "Respuesta a objeciones de precio y tiempo", gancho: "“¿Cuánto cuesta y cuánto tiempo te lleva? Te lo decimos sin vueltas”", formato: "Reel hablado a cámara", cta: "Escribinos por WhatsApp", porque: "Son las preguntas más repetidas en comentarios [P1.1] [P2.1] y nadie las responde en contenido." },
+      { titulo: "Anuncio con beca y fecha de inicio", gancho: "“Beca del 30% para la cohorte de enero, hasta el 20/12”", formato: "Anuncio dinámico con 3 textos (salida laboral / horarios / desde cero)", cta: "Más información → landing del curso", porque: "Es el ángulo que más tiempo sostiene Código Austral [A1.1] [A1.2]; probá las 3 objeciones como hacen ellos." }
+    ]
+  };
+  return report;
+}
+
+/* =====================================================================
+   INICIO
+   ===================================================================== */
+function init() {
+  buildForm();
+  refreshBanner();
+  $("#btnSettings").addEventListener("click", openSettings);
+  $$("[data-open-settings]").forEach(b => b.addEventListener("click", openSettings));
+  $("#btnHistory").addEventListener("click", openHistory);
+  $("#btnDemo").addEventListener("click", () => { ADS_FILTER = { acc: null, proven: false, sort: "days" }; openReport(buildDemo()); });
+  $("#btnCancel").addEventListener("click", async () => { $("#btnCancel").disabled = true; $("#btnCancel").textContent = "Cancelando…"; await cancelAnalysis(); $("#btnCancel").disabled = false; $("#btnCancel").textContent = "Cancelar"; });
+  $("#btnSaveKeys").addEventListener("click", () => { setKeys($("#kApify").value.trim(), $("#kAnth").value.trim()); refreshBanner(); closeModals(); toast("Keys guardadas en este navegador."); });
+  $("#btnClearKeys").addEventListener("click", () => { setKeys("", ""); $("#kApify").value = ""; $("#kAnth").value = ""; refreshBanner(); toast("Keys borradas."); });
+  $("#btnForgetLinks").addEventListener("click", () => { LS.set("gaia_fb_links", {}); openSettings(); updateCost(); toast("Se olvidaron las páginas vinculadas."); });
+  $("#btnTest").addEventListener("click", testConnection);
+  $$(".modal [data-close]").forEach(b => b.addEventListener("click", closeModals));
+  $$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "mPage") closeModals(); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModals(); });
+  $("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) selectTab(b.dataset.tab); });
+  $("#tabs").addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const bs = $$("#tabs button"); const i = bs.indexOf(document.activeElement); if (i < 0) return;
+    const n = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; n.focus(); selectTab(n.dataset.tab);
+  });
+  $("#btnPdf").addEventListener("click", downloadPDF);
+  $("#btnCopy").addEventListener("click", async () => {
+    const t = insightsText(CURRENT); if (!t) { toast("Todavía no hay insights para copiar."); return; }
+    try { await navigator.clipboard.writeText(t); toast("Insights copiados."); }
+    catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("Insights copiados."); }
+  });
+  $("#btnNew").addEventListener("click", () => { showView("viewForm"); updateCost(); });
+  if (location.hash === "#demo") openReport(buildDemo());
+}
+window.addEventListener("error", e => { (window.__errors = window.__errors || []).push(String(e.message)); });
+init();
+</script>
+</body>
+</html>

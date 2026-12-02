@@ -11,7 +11,7 @@
 <style>
 :root {
   --gaia-azul:    #14A3F6;  /* principal: botones, acentos, barras de gráficos */
-  --gaia-coral:   #FF7A59;  /* secundario cálido: badges ("Probado"), alertas, destacados */
+  --gaia-coral:   #FF7A59;  /* secundario cálido: badges ("Con pauta", "se sostiene"), alertas, destacados */
   --gaia-violeta: #5B4BDB;  /* secundario: títulos, links, pestaña activa */
   --gaia-lavanda: #ECEAFD;  /* fondo claro de secciones y cards */
   --gaia-tinta:   #0F1E3A;  /* texto principal y fondo oscuro */
@@ -253,6 +253,33 @@ footer { padding: 24px 0 40px; color: var(--tinta-70); font-size: .75rem; }
   html { font-size: 16px; }
   .modal-box { padding: 18px; }
 }
+/* Etiquetas: plataforma (gris tinta) + tipo (colores Gaia) */
+.tag-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.plat { display: inline-flex; gap: 5px; align-items: center; font-size: .72rem; font-weight: 600; color: var(--tinta-70); white-space: nowrap; }
+.plat-ic { width: 18px; height: 18px; border-radius: 5px; background: var(--tinta-12); color: var(--gaia-tinta); font-size: .58rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.t-org { background: var(--gaia-lavanda); color: var(--gaia-tinta); }
+.t-pauta { background: var(--gaia-coral); color: var(--gaia-tinta); }
+.t-pos { background: var(--blanco); color: var(--gaia-tinta); border: 1.5px solid var(--gaia-coral); cursor: help; }
+.lead { font-size: 1.05rem; font-weight: 600; border-left: 4px solid var(--gaia-violeta); padding: 4px 0 4px 12px; margin: 0 0 16px; }
+.plat-h { display: flex; gap: 8px; align-items: center; margin: 22px 0 10px; padding-top: 14px; border-top: 1px solid var(--borde); font-size: 1rem; color: var(--gaia-tinta); }
+.plat-h .plat { font-size: .85rem; }
+.subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.subtab { border: 1.5px solid var(--borde); background: var(--blanco); border-radius: 10px; padding: 7px 12px; cursor: pointer; font-weight: 600; font-size: .82rem; color: var(--gaia-tinta); display: inline-flex; gap: 6px; align-items: center; }
+.subtab[aria-selected=true] { border-color: var(--gaia-violeta); background: var(--gaia-lavanda); box-shadow: inset 0 -3px 0 var(--gaia-violeta); }
+.matrix td .why { cursor: help; }
+.angles { display: grid; gap: 8px; }
+.ang-row { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; font-size: .8rem; }
+.ang-row .bar { height: 10px; }
+.ang-l { font-weight: 600; }
+.best { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: start; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--borde); }
+.best-th { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: var(--gaia-lavanda); }
+.best-th img, .best-th .ph { width: 100%; height: 100%; object-fit: cover; font-size: 1.6rem; }
+.best-hook { font-size: .85rem; margin: 4px 0; }
+td.vs-better { background: #DDF3E4 !important; }
+td.vs-behind { background: #FFE2D9 !important; }
+.legend i.lg-better { background: #DDF3E4; border: 1px solid #9ED3B0; }
+.legend i.lg-behind { background: #FFE2D9; border: 1px solid var(--gaia-coral); }
+@media (max-width: 520px) { .ang-row { grid-template-columns: 100px 1fr; } }
 @media print { header.top, .banner, .toolbar, .tabs { display: none; } }
 </style>
 </head>
@@ -353,11 +380,13 @@ footer { padding: 24px 0 40px; color: var(--tinta-70); font-size: .75rem; }
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" aria-selected="true" aria-controls="tab-resumen" data-tab="resumen">Resumen ejecutivo</button>
       <button role="tab" aria-selected="false" aria-controls="tab-cuentas" data-tab="cuentas">Por competidor</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-anuncios" data-tab="anuncios">Anuncios activos</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-organico" data-tab="organico">Orgánico</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-anuncios" data-tab="anuncios">Pauta</button>
       <button role="tab" aria-selected="false" aria-controls="tab-insights" data-tab="insights">Insights y recomendaciones</button>
     </div>
     <div role="tabpanel" id="tab-resumen"></div>
     <div role="tabpanel" id="tab-cuentas" class="hidden"></div>
+    <div role="tabpanel" id="tab-organico" class="hidden"></div>
     <div role="tabpanel" id="tab-anuncios" class="hidden"></div>
     <div role="tabpanel" id="tab-insights" class="hidden"></div>
   </div>
@@ -417,7 +446,7 @@ footer { padding: 24px 0 40px; color: var(--tinta-70); font-size: .75rem; }
    ===================================================================== */
 const CFG = {
   CLAUDE_MODEL: "claude-sonnet-5-5",
-  CLAUDE_MAX_TOKENS: 6000,
+  CLAUDE_SECTION_TOKENS: 2000, // max_tokens de cada lista de insights (se piden por separado)
   IG_ACTOR: "apify~instagram-scraper",
   ADS_ACTOR: "apify~facebook-ads-scraper",
   PRICE_IG: 0.0027,     // USD por resultado (plan FREE de Apify)
@@ -449,6 +478,128 @@ const DAYS_ES_LONG = ["lunes", "martes", "miércoles", "jueves", "viernes", "sá
 const HOUR_BLOCKS = ["0–3", "3–6", "6–9", "9–12", "12–15", "15–18", "18–21", "21–24"];
 const FORMAT_ICON = { Reel: "🎬", Carrusel: "🗂️", Imagen: "🖼️", Video: "🎬", Dinámico: "🧩" };
 const STOP = new Set(("a al algo algun alguna algunas alguno algunos ante antes aqui aquí acá asi así aun bien cada como cómo con contra cual cuál cuando cuándo de del desde donde dónde durante e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está estas estás este esto estos estoy estar están fue fueron ha han hasta hay la las le les lo los mas más me mi mí mis mucho muchos muy nada ni no nos nosotros nuestra nuestras nuestro nuestros o os otra otras otro otros para pero poco por porque que qué quien quién se sea ser si sí sin sobre son su sus también tan te tenemos tener tiene tienen todo todos toda todas tu tú tus un una uno unos unas usted vos y ya yo link bio aqui hoy vez ahora solo sólo cómo qué sus esto eso mismo hace hacer cada más menos todo vamos vas van tiene the and for you with this that your are from our can will more para link.in clic click acá desde cuenta").split(/\s+/));
+/* ---------- Plataformas, tipos (orgánico / pauta) y ángulos ---------- */
+const PLATFORMS = {
+  instagram: { name: "Instagram", ic: "IG" },
+  meta: { name: "Meta Ads", ic: "M" },
+  google: { name: "Google Ads", ic: "G" },       // formatos: Búsqueda, YouTube, Display (todavía sin fuente de datos)
+  linkedin: { name: "LinkedIn Ads", ic: "in" }   // todavía sin fuente de datos
+};
+const platLabel = (k, sub) => PLATFORMS[k].name + (sub ? " · " + sub : "");
+const platChip = (k, sub) => `<span class="plat"><span class="plat-ic" aria-hidden="true">${PLATFORMS[k].ic}</span>${esc(platLabel(k, sub))}</span>`;
+const TYPE_INFO = {
+  organico: { label: "Orgánico", cls: "t-org" },
+  pauta: { label: "Con pauta", cls: "t-pauta" },   // post de Instagram que coincide con un anuncio
+  posible: { label: "Posible pauta", cls: "t-pos", tip: "Engagement muy por encima de lo habitual. Puede estar promocionado; es una estimación." },
+  ad: { label: "Pauta", cls: "t-pauta" }
+};
+const typeBadge = (t, tip) => `<span class="badge ${TYPE_INFO[t].cls}"${tip || TYPE_INFO[t].tip ? ` title="${esc(tip || TYPE_INFO[t].tip)}"` : ""}>${TYPE_INFO[t].label}</span>`;
+const typeText = t => TYPE_INFO[t]?.label || "";
+const PAUTA_NOTE = "Instagram no separa likes orgánicos de pagos. La clasificación es una estimación basada en la Biblioteca de Anuncios y en el engagement habitual de cada cuenta.";
+const SUSTAIN_EXPLAIN = "Anuncios que llevan más tiempo activos que la mayoría y tienen varias versiones. Nadie sostiene meses un anuncio que no le da resultados.";
+const NO_SOURCE = { google: "Todavía no se extraen anuncios de Google Ads (falta conectar una fuente de datos).", linkedin: "Todavía no se extraen anuncios de LinkedIn Ads (falta conectar una fuente de datos)." };
+const ANGLES = [
+  { k: "SL", name: "Salida laboral", hint: "empleo, carrera, sueldo, inserción laboral" },
+  { k: "PR", name: "Prestigio o trayectoria", hint: "ranking, años, acreditación, docentes, reconocimiento" },
+  { k: "TE", name: "Testimonio", hint: "historia o voz de un alumno o egresado" },
+  { k: "PB", name: "Precio, beca o descuento", hint: "becas, cuotas, % off, financiación" },
+  { k: "UR", name: "Urgencia o fecha de inicio", hint: "inscripciones abiertas, cierre, cupos, fecha de inicio" },
+  { k: "ED", name: "Contenido educativo", hint: "tips, explicaciones, guías, datos útiles" },
+  { k: "CO", name: "Comunidad o experiencia", hint: "vida en el campus, eventos, comunidad, experiencia de cursar" },
+  { k: "OT", name: "Otro", hint: "nada de lo anterior" }
+];
+const ANGLE_BY_KEY = Object.fromEntries(ANGLES.map(x => [x.k, x]));
+const angleName = k => ANGLE_BY_KEY[k]?.name || "–";
+// Clasificación de respaldo por palabras clave (sin acentos). Claude la reemplaza cuando genera "angulos".
+const ANGLE_RULES = [
+  ["PB", /\bbecas?\b|descuento|\d+ ?%|\boff\b|cuotas|financiaci|precio|arancel|bonificaci/],
+  ["UR", /inscripci|inscribite|ultimos (lugares|dias|cupos)|cupos|cierra|cierre|hasta el \d|\binicio\b|empieza|comienza|arranca|abiertas/],
+  ["TE", /historia de|nos cuenta|testimonio|egresad|graduad|de mozo|hoy trabaja/],
+  ["SL", /salida laboral|trabajo|empleo|sueldo|gana un|insercion|empresas|contratar|liderar|carrera/],
+  ["PR", /ranking|trayectoria|\d+ anos|prestigi|acredit|reconoc|\blider|excelencia|internacional/],
+  ["ED", /tips|errores|\bcomo\b|guia|aprende|que es|plantilla|checklist|claves|consejos|sabias/],
+  ["CO", /campus|comunidad|evento|vida universitaria|estudiantes|encuentro|conoce|visita|open day|jornada/]
+];
+function normText(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/https?:\/\/\S+/g, " ").replace(/[#@][\w.]+/g, " ").replace(/[^a-z0-9\s]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function localAngle(text) { const t = normText(text); for (const [k, re] of ANGLE_RULES) if (re.test(t)) return k; return "OT"; }
+function fmtDuration(days) {
+  if (days == null || isNaN(days)) return "–";
+  days = Math.round(days);
+  if (days < 30) return pluralize(days, "día");
+  const m = Math.floor(days / 30); return m === 1 ? "1 mes" : `${m} meses`;
+}
+function hookOf(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  const m = t.match(/^(.{12,}?[.!?])(\s|$)/);
+  return trunc(m ? m[1] : t, 130);
+}
+/* ---------- Detección de pauta en posts de Instagram ---------- */
+const STOP_N = new Set([...STOP].map(normText));
+const tokenSet = s => new Set(normText(s).split(" ").filter(w => w.length >= 3 && !STOP_N.has(w)));
+// Texto "igual": coincidencia alta de palabras (Dice ≥ 0,6) o un texto contenido casi entero en el otro.
+function textSimilar(A, B) {
+  const min = Math.min(A.size, B.size); if (min < 5) return false;
+  let i = 0; for (const w of A) if (B.has(w)) i++;
+  return 2 * i / (A.size + B.size) >= 0.6 || (min >= 8 && i / min >= 0.85);
+}
+const hamming = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; };
+const usableHash = h => { if (!h || h.length !== 64) return false; const ones = h.split("1").length - 1; return ones > 6 && ones < 58; };
+// Marca cada post: "pauta" (coincide con un anuncio por texto o imagen), "posible" (≥3x la mediana sin anuncio) u "organico".
+function classifyPaid(posts, ads) {
+  const adSets = ads.map(ad => ({ ad, sets: [...ad.texts, ...ad.titles].map(tokenSet), hashes: (ad.imgHashes || []).filter(usableHash) }));
+  for (const p of posts) {
+    p.paid = "organico"; p.adCode = null; p.paidVia = null;
+    const ps = tokenSet(p.caption), ph = usableHash(p.imgHash) ? p.imgHash : null;
+    for (const x of adSets) {
+      if (x.sets.some(s => textSimilar(ps, s))) { p.paid = "pauta"; p.adCode = x.ad.code; p.paidVia = "texto"; }
+      else if (ph && x.hashes.some(h => hamming(ph, h) <= 6)) { p.paid = "pauta"; p.adCode = x.ad.code; p.paidVia = "imagen"; }
+      if (p.paid === "pauta") { if (!x.ad.promotedPost) x.ad.promotedPost = p.code; break; }
+    }
+  }
+  if (posts.length >= 5) {
+    const medEng = quantile(posts.map(p => p.eng).filter(x => x != null), 0.5);
+    const plays = posts.map(p => p.plays).filter(x => x != null);
+    const medPlays = plays.length >= 3 ? quantile(plays, 0.5) : null;
+    for (const p of posts) {
+      if (p.paid !== "organico") continue;
+      if ((medEng && p.eng != null && p.eng >= 3 * medEng) || (medPlays && p.plays != null && p.plays >= 3 * medPlays)) p.paid = "posible";
+    }
+  }
+}
+// Huella visual (dHash 64 bits) para comparar la imagen de un post con la de un anuncio. Se carga vía proxy (CORS).
+function imageHash(src) {
+  return new Promise(res => {
+    if (!src) return res(null);
+    const img = new Image(); img.crossOrigin = "anonymous";
+    const t = setTimeout(() => res(null), 8000);
+    img.onload = () => {
+      clearTimeout(t);
+      try {
+        const c = document.createElement("canvas"); c.width = 9; c.height = 8;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 9, 8);
+        const d = x.getImageData(0, 0, 9, 8).data; let h = "";
+        const g = i => d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+        for (let r = 0; r < 8; r++) for (let col = 0; col < 8; col++) { const i = (r * 9 + col) * 4; h += g(i) > g(i + 4) ? "1" : "0"; }
+        res(h);
+      } catch { res(null); }
+    };
+    img.onerror = () => { clearTimeout(t); res(null); };
+    img.src = proxyImg(src) + "&w=64&h=64&fit=fill";
+  });
+}
+async function hashImages(accounts) {
+  const jobs = [];
+  for (const a of accounts) {
+    if (!(a.posts?.length && a.ads?.length)) continue;
+    for (const p of a.posts) if (p.image && p.imgHash === undefined) jobs.push(async () => { p.imgHash = await imageHash(p.image); });
+    for (const ad of a.ads) if (ad.imgHashes === undefined) jobs.push(async () => { ad.imgHashes = (await Promise.all((ad.images || [ad.image]).filter(Boolean).slice(0, 3).map(imageHash))).filter(Boolean); });
+  }
+  const deadline = Date.now() + 40000; let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => { while (i < jobs.length && Date.now() < deadline) { const j = jobs[i++]; try { await j(); } catch { } } }));
+}
 
 /* =====================================================================
    UTILIDADES
@@ -901,7 +1052,10 @@ function normAd(it) {
     id, collationId: it.collationId || it.collation_id || id, versions: Number(it.collationCount || it.collation_count || 1),
     pageId: it.pageId || s.pageId || "", pageName: it.pageName || s.pageName || "", pagePic: s.pageProfilePictureUrl || "",
     dynamic, format, texts: uniq(texts), titles, cta: s.ctaText || cards[0]?.ctaText || "", ctaType,
-    link, destType: dt, dest: destKey(link, dt), image, video, start,
+    link, destType: dt, dest: destKey(link, dt), image, video, start, platform: "meta",
+    // hasta 4 imágenes para comparar con los posts (detección de pauta por imagen)
+    images: uniq([...(s.images || []).map(i => i.resizedImageUrl || i.originalImageUrl), ...vids.map(v => v.videoPreviewImageUrl),
+      ...cards.slice(0, 3).map(c => c.resizedImageUrl || c.originalImageUrl || c.videoPreviewImageUrl)].filter(Boolean)).slice(0, 4),
     platforms: (it.publisherPlatform || it.publisher_platform || []).map(p => String(p).toLowerCase()),
     libraryUrl: id ? `https://www.facebook.com/ads/library/?id=${id}` : ""
   };
@@ -946,7 +1100,7 @@ function computeAccount(a, days, now) {
   }
   const engs = posts.map(p => p.eng).filter(x => x != null);
   M.avgEng = mean(engs);
-  for (const p of posts) p.mult = (M.avgEng && p.eng != null) ? p.eng / M.avgEng : null;
+  // Los códigos de cita se asignan por engagement total, así no cambian con la clasificación de pauta.
   const byEng = [...posts].sort((x, y) => (y.eng ?? -1) - (x.eng ?? -1) || (y.likes ?? 0) - (x.likes ?? 0));
   byEng.forEach((p, i) => { p.rank = i + 1; p.code = `P${a.slotIndex}.${i + 1}`; });
   M.postsByEng = byEng;
@@ -981,17 +1135,18 @@ function computeAccount(a, days, now) {
 
   // Anuncios
   const ads = a.ads || [];
-  for (const ad of ads) ad.days = ad.start ? Math.max(0, Math.floor((now - ad.start) / 864e5)) : null;
+  for (const ad of ads) { ad.days = ad.start ? Math.max(0, Math.floor((now - ad.start) / 864e5)) : null; ad.platform = ad.platform || "meta"; ad.promotedPost = null; }
   const daysArr = ads.map(x => x.days).filter(x => x != null);
   M.adsP75 = quantile(daysArr, 0.75);
-  for (const ad of ads) ad.proven = ad.days != null && M.adsP75 != null && ad.days >= M.adsP75 && ad.versions > 1;
+  // "Se sostiene": 25% con más días activos de su propia cuenta y más de una versión.
+  for (const ad of ads) ad.sustained = ad.days != null && M.adsP75 != null && ad.days >= M.adsP75 && ad.versions > 1;
   const byDays = [...ads].sort((x, y) => (y.days ?? -1) - (x.days ?? -1) || y.versions - x.versions);
   byDays.forEach((ad, i) => { ad.code = `A${a.slotIndex}.${i + 1}`; });
   M.adsByDays = byDays;
   M.adsUnique = ads.length;
   M.adsSample = a.adsSampleCount ?? ads.length;
   M.adsTotal = a.adsTotal;
-  M.adsProven = ads.filter(x => x.proven).length;
+  M.adsSustained = ads.filter(x => x.sustained).length;
   M.adsMedianDays = quantile(daysArr, 0.5);
   M.adsMultiVersion = ads.filter(x => x.versions > 1).length;
   const nonDyn = ads.filter(x => !x.dynamic);
@@ -1000,14 +1155,26 @@ function computeAccount(a, days, now) {
   M.dynTexts = uniq(ads.filter(x => x.dynamic).flatMap(x => x.texts)).length;
   const dm = new Map();
   for (const ad of ads) {
-    const k = ad.dest.key; const g = dm.get(k) || { key: k, label: ad.dest.label, host: ad.dest.host, path: ad.dest.path, type: ad.destType, n: 0, proven: 0, url: ad.link };
-    g.n++; if (ad.proven) g.proven++; dm.set(k, g);
+    const k = ad.dest.key; const g = dm.get(k) || { key: k, label: ad.dest.label, host: ad.dest.host, path: ad.dest.path, type: ad.destType, n: 0, sustained: 0, url: ad.link };
+    g.n++; if (ad.sustained) g.sustained++; dm.set(k, g);
   }
   M.destinations = [...dm.values()].sort((x, y) => y.n - x.n);
   const ct = new Map(); ads.forEach(x => x.cta && ct.set(x.cta, (ct.get(x.cta) || 0) + 1));
   M.ctas = [...ct.entries()].sort((x, y) => y[1] - x[1]).map(([c, n]) => ({ c, n }));
   const dtm = new Map(); ads.forEach(x => dtm.set(x.destType, (dtm.get(x.destType) || 0) + 1));
   M.destTypes = [...dtm.entries()].sort((x, y) => y[1] - x[1]).map(([t, n]) => ({ t, n }));
+
+  // Orgánico vs. pauta
+  classifyPaid(posts, ads);
+  const org = posts.filter(p => p.paid === "organico");
+  M.avgEngOrganic = mean(org.map(p => p.eng).filter(x => x != null));
+  M.organicPosts = org.length;
+  M.paidPosts = posts.filter(p => p.paid === "pauta").length;
+  M.possiblePosts = posts.filter(p => p.paid === "posible").length;
+  M.paidShare = posts.length ? (M.paidPosts + M.possiblePosts) / posts.length : null;
+  const base = M.avgEngOrganic || M.avgEng;
+  for (const p of posts) p.mult = (base && p.eng != null) ? p.eng / base : null;
+  M.promoted = posts.filter(p => p.paid === "pauta");
   return M;
 }
 function computeReport(report) {
@@ -1018,9 +1185,31 @@ function computeReport(report) {
     for (const p of a.M.postsByEng) report.codeMap[p.code] = { kind: "post", url: p.url, label: `${a.name}: ${trunc(p.caption, 80)}`, acc: a };
     for (const ad of a.M.adsByDays) report.codeMap[ad.code] = { kind: "ad", url: ad.libraryUrl, label: `${a.name}: ${trunc(ad.texts[0] || ad.titles[0] || "Anuncio", 80)}`, acc: a };
   }
+  applyAngles(report);
   return report;
 }
-
+// Ángulo de cada post y anuncio: el de Claude si existe; si no, la clasificación por palabras clave.
+function applyAngles(report) {
+  const map = report.insights?.angulos || {};
+  for (const a of report.accounts) {
+    const M = a.M; if (!M) continue;
+    const zero = () => Object.fromEntries(ANGLES.map(x => [x.k, 0]));
+    M.anglesOrg = zero(); M.anglesPaid = zero();
+    for (const p of a.posts || []) {
+      p.angle = ANGLE_BY_KEY[map[p.code]] ? map[p.code] : localAngle(p.caption);
+      if (p.paid === "organico") M.anglesOrg[p.angle]++;
+    }
+    for (const ad of a.ads || []) {
+      ad.angle = ANGLE_BY_KEY[map[ad.code]] ? map[ad.code] : localAngle([ad.titles[0], ad.texts[0]].filter(Boolean).join(" "));
+      M.anglesPaid[ad.angle]++;
+    }
+    const top = obj => { const e = Object.entries(obj).filter(([k, v]) => v > 0 && k !== "OT").sort((x, y) => y[1] - x[1]); return e[0]?.[0] || (obj.OT ? "OT" : null); };
+    M.topAngleOrg = top(M.anglesOrg); M.topAnglePaid = top(M.anglesPaid);
+    M.bestOrganic = M.postsByEng.find(p => p.paid === "organico") || null;
+    M.bestAd = M.adsByDays.find(x => x.sustained) || M.adsByDays[0] || null;
+  }
+  report.anglesSource = Object.keys(map).length ? "claude" : "local";
+}
 /* =====================================================================
    PANTALLA DE CARGA
    ===================================================================== */
@@ -1126,6 +1315,10 @@ async function startAnalysis() {
     }
     // 4) Métricas
     setStage("patterns");
+    if (accounts.some(a => a.posts?.length && a.ads?.length)) {
+      loadDetail("Comparando las imágenes de los posts con las de los anuncios para detectar pauta…");
+      await hashImages(accounts);
+    }
     loadDetail("");
     const report = {
       id: "r" + Date.now(), createdAt: Date.now(), client: f.client, days: f.days, adLimit: f.adLimit, doPosts: f.doPosts, doAds: f.doAds,
@@ -1133,16 +1326,21 @@ async function startAnalysis() {
         if (!a.name) a.name = a.profile?.fullName || (a.igUser ? "@" + a.igUser : "") || a.page?.name || SLOTS[a.slotIndex].label;
         delete a.rawPosts; return a;
       }),
-      insights: null, insightsError: null, cost: 0, demo: false
+      insights: emptyInsights(), insightStatus: {}, cost: 0, demo: false
     };
     computeReport(report);
     markStage("patterns", "done");
-    // 5) Claude
+    // 5) Claude: las 5 listas en paralelo, cada una con su estado
     setStage("claude");
-    if (!getKeys().anthropic) { report.insightsError = "Falta la API key de Anthropic. Configurala en ⚙️ y tocá “Generar insights”."; markStage("claude", "skip"); }
-    else {
-      try { report.insights = await generateInsights(report, RUN.controller.signal); markStage("claude", "done"); }
-      catch (e) { if (RUN.cancelled) throw new CancelError(); report.insightsError = e.message; markStage("claude", "fail"); }
+    if (!getKeys().anthropic) {
+      for (const k of INSIGHT_KEYS) report.insightStatus[k] = { status: "error", error: "Falta la API key de Anthropic. Cargala en ⚙️ y tocá “Reintentar todo” (no vuelve a scrapear)." };
+      markStage("claude", "skip");
+    } else {
+      loadDetail("Generando las 5 listas de insights en paralelo…");
+      await generateInsights(report, INSIGHT_KEYS, RUN.controller.signal);
+      const ok = INSIGHT_KEYS.filter(k => report.insightStatus[k].status === "ok").length;
+      markStage("claude", ok ? "done" : "fail");
+      if (ok < INSIGHT_KEYS.length) logLoad(`Insights: ${ok} de ${INSIGHT_KEYS.length} listas generadas; las demás se pueden reintentar desde la pestaña Insights.`);
     }
     report.cost = RUN.cost;
     stopLoading();
@@ -1403,123 +1601,298 @@ async function fetchAdsForPage(a, pg, limit) {
 /* =====================================================================
    CLAUDE
    ===================================================================== */
-const SYSTEM_PROMPT = `Sos un estratega de marketing digital especializado en análisis competitivo. Analizá los datos de las cuentas (posts de Instagram con engagement y comentarios, y anuncios activos de la Biblioteca de Anuncios de Meta) y generá insights específicos y accionables. Respondé en español.
+/* Cada lista de insights se pide por separado y en paralelo, con su propio max_tokens:
+   una respuesta única con todas las listas se cortaba por largo (stop_reason "max_tokens"). */
+const INSIGHT_DEFS = {
+  resumen1min: {
+    kind: "summary", title: "Resumen en 1 minuto", desc: "Los 3 hallazgos principales y las 3 acciones recomendadas.",
+    task: "Escribí los 3 hallazgos más importantes del análisis y las 3 acciones más recomendadas, en lenguaje simple y sin jerga, para alguien que tiene un minuto. Cada uno en 1 o 2 oraciones, con un dato concreto y su código.",
+    data: { posts: true, ads: true }
+  },
+  contenidoQueFunciona: {
+    kind: "list", title: "1. Qué contenido funciona", desc: "Posts orgánicos por encima del promedio de su cuenta: tema, formato y gancho.",
+    task: "Explicá qué posts de Instagram están por encima del promedio de su propia cuenta y por qué: tema, formato y gancho (la primera frase o idea que engancha). Usá como ejemplo SOLO posts con tipo \"orgánico\": los que tienen pauta o posible pauta inflan el engagement con plata.",
+    data: { posts: true }
+  },
+  angulosYOfertas: {
+    kind: "list", title: "2. Ángulos y ofertas en anuncios", desc: "Promesa, becas o descuentos, fechas de inicio, CTA y destino. Cuáles se sostienen y qué contenido orgánico eligió promocionar cada uno.",
+    task: "Analizá los anuncios activos: promesa principal, beca o descuento, fecha de inicio, CTA y destino (WhatsApp, formulario o landing). Señalá cuáles se sostienen o tienen varias versiones. Sumá qué contenido orgánico eligió promocionar cada competidor (lista postsPromocionados): es una señal de qué le funcionó.",
+    data: { posts: true, ads: true }
+  },
+  huecos: {
+    kind: "list", title: "3. Huecos", desc: "Temas, formatos o ángulos que nadie está cubriendo.",
+    task: "Detectá temas, formatos o ángulos que ninguna de las cuentas está cubriendo, ni en posts ni en anuncios, y que serían una oportunidad.",
+    data: { posts: true, ads: true }
+  },
+  preguntasYObjeciones: {
+    kind: "list", title: "4. Preguntas y objeciones en los comentarios", desc: "Lo que la audiencia pregunta o duda.",
+    task: "Listá las preguntas y objeciones que más aparecen en los comentarios de los posts (precio, horarios, requisitos, validez, salida laboral, etc.), con ejemplos textuales cortos.",
+    data: { posts: true, comments: true }
+  },
+  planSemana: {
+    kind: "plan", title: "5. Qué hacer esta semana", desc: "Piezas concretas para producir, basadas en lo que muestran los datos.",
+    task: "Proponé piezas concretas para producir esta semana basadas en lo que muestran los datos. En \"porque\" citá los códigos en que se basa cada pieza.",
+    data: { posts: true, ads: true }
+  },
+  proximosPasos: {
+    kind: "table", title: "Próximos pasos", desc: "Acciones para repartir en el equipo, con su área, prioridad y el dato que las respalda.",
+    task: "Armá una lista de próximas acciones concretas para el equipo. Para cada una: accion (empieza con un verbo en infinitivo), area (exactamente una de: Contenido, Pauta, Comercial, Web), prioridad (exactamente una de: Alta, Media, Baja) y evidencia (el dato que la respalda, con su código). Sin responsables.",
+    data: { posts: true, ads: true }
+  },
+  angulos: {
+    kind: "classify", title: "Ángulos de cada post y anuncio", desc: "Clasifica cada pieza en un ángulo (salida laboral, prestigio, testimonio, precio, urgencia, educativo, comunidad u otro). Alimenta los gráficos de ángulos y “Ellos vs. nosotros”."
+  }
+};
+const INSIGHT_KEYS = Object.keys(INSIGHT_DEFS);
+const INSIGHT_SECTIONS = INSIGHT_KEYS.filter(k => INSIGHT_DEFS[k].kind === "list").map(k => [k, INSIGHT_DEFS[k].title, INSIGHT_DEFS[k].desc]);
+const OBJECT_KINDS = ["summary", "classify"];
+const emptyInsights = () => Object.fromEntries(INSIGHT_KEYS.map(k => [k, OBJECT_KINDS.includes(INSIGHT_DEFS[k].kind) ? {} : []]));
+const hasContent = v => Array.isArray(v) ? v.length > 0 : !!(v && Object.keys(v).length);
+const RULES = `Reglas:
+- Citá entre corchetes el código del post o anuncio del que sale cada punto, por ejemplo [P1.2] o [A3.1]. Usá solo códigos que existan en los datos.
+- Usá datos concretos: engagement, veces el promedio orgánico de su cuenta, reproducciones, días activo, cantidad de versiones, destino.
+- Los posts traen "tipo": "orgánico", "con pauta" (coincide con un anuncio de la Biblioteca) o "posible pauta" (engagement 3 veces o más sobre la mediana de su cuenta). Instagram no separa likes orgánicos de pagos: no presentes el engagement de un post con pauta como si fuera orgánico.
+- Un anuncio "se sostiene" cuando lleva más tiempo activo que el 75% de los anuncios de su cuenta y tiene varias versiones. Es una señal de que le da resultados, pero la Biblioteca de Anuncios no muestra gasto ni resultados: no lo afirmes como un dato.
+- Los porcentajes de anuncios son sobre la muestra analizada.
+- Si una cuenta tiene rol "mi cuenta", las recomendaciones son para ella. Si no, para una marca nueva que compite con estas cuentas.
+- Nada genérico: si un punto se podría decir sin mirar estos datos, no lo incluyas.`;
+function sectionPrompt(def, n) {
+  const shapes = {
+    list: `{"items": ["string", "string"]}`,
+    plan: `{"items": [{"titulo": "string", "gancho": "string", "formato": "string", "cta": "string", "porque": "string"}]}`,
+    table: `{"items": [{"accion": "string", "area": "Contenido", "prioridad": "Alta", "evidencia": "string"}]}`,
+    summary: `{"hallazgos": ["string", "string", "string"], "acciones": ["string", "string", "string"]}`
+  };
+  const count = def.kind === "summary" ? "Exactamente 3 hallazgos y 3 acciones."
+    : def.kind === "table" ? `Entre 4 y ${n + 2} acciones, ordenadas de mayor a menor prioridad.`
+    : `Como máximo ${n} ${def.kind === "plan" ? "piezas" : "puntos"}, cada ${def.kind === "plan" ? "campo" : "punto"} de 1 a 3 oraciones. Si no hay datos suficientes, devolvé un solo punto que lo explique.`;
+  return `Sos un estratega de marketing digital especializado en análisis competitivo. Respondé en español.
 
-Reglas:
-- Cada punto tiene que citar entre corchetes el código del post o anuncio del que sale, por ejemplo [P1.2] o [A3.1]. Usá solo códigos que existan en los datos. Podés citar varios.
-- Usá datos concretos: engagement, veces el promedio de su cuenta, reproducciones, días activo, cantidad de versiones, destino.
-- "probado" es una señal (lleva más tiempo activo que el 75% de los anuncios de su cuenta y tiene varias versiones), no un resultado: la Biblioteca de Anuncios no muestra gasto ni resultados. No afirmes que un anuncio "funciona" o "convierte".
-- Los porcentajes de anuncios son sobre la muestra analizada, no sobre el total de anuncios activos.
-- Si una cuenta tiene rol "mi cuenta", las recomendaciones son para ella: compará contra los competidores. Si no, las recomendaciones son para una marca nueva que compite con ellos.
-- Nada genérico: si un punto se podría decir sin mirar estos datos, no lo incluyas.
-- Máximo 5 puntos por lista. Si no hay datos suficientes para una sección, devolvé una lista con un solo punto que lo explique.
+${RULES}
 
-Respondé ÚNICAMENTE con un JSON válido, sin texto antes ni después y sin bloques de código, con esta estructura:
-{
-  "contenidoQueFunciona": [string],   // posts por encima del promedio de su cuenta: tema, formato y gancho (la primera frase o idea que engancha)
-  "angulosYOfertas": [string],        // anuncios: promesa, beca o descuento, fecha de inicio, CTA y destino (WhatsApp, formulario o landing); cuáles corren hace más tiempo o en varias versiones
-  "huecos": [string],                 // temas, formatos o ángulos que ninguna cuenta cubre
-  "preguntasYObjeciones": [string],   // preguntas y objeciones que aparecen en los comentarios
-  "planSemana": [ { "titulo": string, "gancho": string, "formato": string, "cta": string, "porque": string } ]  // de 3 a 5 piezas para hacer esta semana; "porque" cita los códigos en que se basa
-}`;
-function buildClaudePayload(report) {
+Tarea: ${def.task}
+${count}
+
+Responde solo con JSON válido, sin texto adicional, sin bloques de código y usando comillas rectas ("). Estructura exacta:
+${shapes[def.kind]}`;
+}
+// Datos compactos: métricas agregadas + como máximo 10 captions y 10 copys por cuenta, recortados a 300 caracteres.
+function buildCompactPayload(report, need = {}) {
+  const pct = x => x != null ? +(x * 100).toFixed(2) + "%" : null;
+  const angleCounts = obj => Object.fromEntries(Object.entries(obj || {}).filter(([, v]) => v > 0).map(([k, v]) => [angleName(k), v]));
+  const tipo = p => ({ organico: "orgánico", pauta: "con pauta", posible: "posible pauta" }[p.paid]);
   return {
     periodoDias: report.days,
     fechaAnalisis: new Date(report.createdAt).toISOString().slice(0, 10),
     cuentas: report.accounts.map(a => {
       const M = a.M;
-      return {
-        codigoCuenta: a.slotIndex, nombre: a.name, rol: a.mine ? "mi cuenta" : "competidor",
-        instagram: a.igUser ? {
-          usuario: a.igUser, seguidores: M.followers, postsAnalizados: M.postsCount,
-          postsPorSemana: +M.postsPerWeek.toFixed(1), engagementPromedio: M.avgEng != null ? +(M.avgEng * 100).toFixed(2) + "%" : null,
-          likesOcultos: M.hiddenLikes,
-          formatos: Object.fromEntries(Object.entries(M.formats).map(([k, v]) => [k, { posts: v.n, engagementPromedio: v.eng != null ? +(v.eng * 100).toFixed(2) + "%" : null }])),
-          temasFrecuentes: M.topics.slice(0, 8).map(t => t.w), hashtags: M.hashtags.map(h => "#" + h.h),
-          horariosMasFrecuentes: M.topHours.map(h => `${h.h}h`), diasMasFrecuentes: M.topDays.map(d => DAYS_ES_LONG[d.d]),
-          posts: M.postsByEng.slice(0, 8).map(p => ({
-            codigo: p.code, formato: p.format, fecha: p.ts ? new Date(p.ts).toISOString().slice(0, 10) : null,
-            caption: trunc(p.caption, 450), likes: p.likes, comentarios: p.comments, reproducciones: p.plays,
-            engagement: p.eng != null ? +(p.eng * 100).toFixed(2) + "%" : null, vecesElPromedio: p.mult != null ? +p.mult.toFixed(1) : null,
-            comentariosDeEjemplo: p.commentTexts.slice(0, 6).map(t => trunc(t, 160))
-          }))
-        } : "sin datos",
-        anuncios: a.status.ads === "ok" ? {
-          paginas: pageList(a).map(p => ({ nombre: p.name || p.label || null, id: p.pageId, activos: p.total ?? null })),
-          activosTotal: M.adsTotal, analizados: M.adsSample, unicosTrasAgruparVersiones: M.adsUnique,
+      const c = { codigoCuenta: a.slotIndex, nombre: a.name, rol: a.mine ? "mi cuenta" : "competidor" };
+      if (a.status.ig === "ok") {
+        c.instagram = {
+          seguidores: M.followers, postsAnalizados: M.postsCount, postsPorSemana: +M.postsPerWeek.toFixed(1),
+          engagementOrganico: pct(M.avgEngOrganic), engagementTotal: pct(M.avgEng), likesOcultos: M.hiddenLikes,
+          postsConPauta: M.paidPosts, postsPosiblePauta: M.possiblePosts,
+          formatos: Object.fromEntries(Object.entries(M.formats).map(([k, v]) => [k, { posts: v.n, engagement: pct(v.eng) }])),
+          temas: M.topics.slice(0, 8).map(t => t.w), hashtags: M.hashtags.slice(0, 6).map(h => "#" + h.h),
+          horarios: M.topHours.map(h => `${h.h}h`), angulosOrganicos: angleCounts(M.anglesOrg)
+        };
+        if (need.posts) c.instagram.posts = M.postsByEng.slice(0, 10).map(p => ({
+          codigo: p.code, tipo: tipo(p), ...(p.adCode ? { anuncioVinculado: p.adCode } : {}), angulo: angleName(p.angle),
+          formato: p.format, fecha: p.ts ? new Date(p.ts).toISOString().slice(0, 10) : null,
+          caption: trunc(p.caption, 300), likes: p.likes, comentarios: p.comments, reproducciones: p.plays,
+          engagement: pct(p.eng), vecesElPromedioOrganico: p.mult != null ? +p.mult.toFixed(1) : null,
+          ...(need.comments ? { comentariosDeEjemplo: p.commentTexts.slice(0, 5).map(t => trunc(t, 150)) } : {})
+        }));
+      } else c.instagram = "sin datos";
+      if (a.status.ads === "ok") {
+        c.anuncios = {
+          plataforma: "Meta Ads", activosTotal: M.adsTotal, analizados: M.adsSample, unicos: M.adsUnique,
           diasActivoMediana: M.adsMedianDays != null ? Math.round(M.adsMedianDays) : null,
-          probados: M.adsProven, conVariasVersiones: M.adsMultiVersion, dinamicos: M.adsDynamic, textosDistintosEnDinamicos: M.dynTexts,
-          destinos: M.destinations.slice(0, 8).map(d => ({ destino: d.label, tipo: d.type, anuncios: d.n })),
-          ctas: M.ctas.slice(0, 5),
-          items: M.adsByDays.slice(0, 12).map(ad => ({
-            codigo: ad.code, diasActivo: ad.days, versiones: ad.versions, probado: ad.proven, dinamico: ad.dynamic, formato: ad.format,
-            textos: ad.texts.slice(0, 3).map(t => trunc(t, 350)), titulos: ad.titles.slice(0, 2), cta: ad.cta, destinoTipo: ad.destType, destino: ad.dest.label
-          }))
-        } : "sin datos"
-      };
+          seSostienen: M.adsSustained, umbralDiasParaSostenerse: M.adsP75 != null ? Math.round(M.adsP75) : null,
+          conVariasVersiones: M.adsMultiVersion, dinamicos: M.adsDynamic,
+          destinos: M.destinations.slice(0, 6).map(d => ({ destino: d.label, tipo: d.type, anuncios: d.n })),
+          ctas: M.ctas.slice(0, 4), angulosPauta: angleCounts(M.anglesPaid),
+          postsPromocionados: M.promoted.slice(0, 8).map(p => ({ post: p.code, anuncio: p.adCode, caption: trunc(p.caption, 150) }))
+        };
+        if (need.ads) c.anuncios.items = M.adsByDays.slice(0, 10).map(ad => ({
+          codigo: ad.code, diasActivo: ad.days, versiones: ad.versions, seSostiene: ad.sustained, dinamico: ad.dynamic, formato: ad.format,
+          angulo: angleName(ad.angle), ...(ad.promotedPost ? { promocionaPost: ad.promotedPost } : {}),
+          copy: trunc(ad.texts[0] || ad.titles[0] || "", 300), textosDistintos: ad.texts.length,
+          titulo: ad.titles[0] ? trunc(ad.titles[0], 120) : null, cta: ad.cta, destinoTipo: ad.destType, destino: ad.dest.label
+        }));
+      } else c.anuncios = "sin datos";
+      c.googleAds = "sin datos (todavía no se extraen)"; c.linkedinAds = "sin datos (todavía no se extraen)";
+      return c;
     })
   };
 }
-function parseInsights(text) {
-  let t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
-  let obj;
-  try { obj = JSON.parse(t); }
-  catch {
-    const i = t.indexOf("{"), j = t.lastIndexOf("}");
-    if (i < 0 || j <= i) throw new Error("Claude no devolvió un JSON válido.");
-    obj = JSON.parse(t.slice(i, j + 1));
+// Limpieza tolerante: fences ```json, texto antes/después, comas finales y comillas tipográficas.
+function parseJSONLoose(text) {
+  const t = String(text || "").replace(/```(?:json)?/gi, "").trim();
+  const cands = [t];
+  const i = t.search(/[[{]/), j = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+  if (i >= 0 && j > i) cands.push(t.slice(i, j + 1));
+  const fixes = [];
+  for (const c of cands) {
+    fixes.push(c.replace(/,\s*([}\]])/g, "$1"));
+    fixes.push(c.replace(/[“”„‟]/g, '"').replace(/[‘’]/g, "'").replace(/,\s*([}\]])/g, "$1"));
   }
-  const arr = v => Array.isArray(v) ? v : [];
-  return {
-    contenidoQueFunciona: arr(obj.contenidoQueFunciona).map(String),
-    angulosYOfertas: arr(obj.angulosYOfertas).map(String),
-    huecos: arr(obj.huecos).map(String),
-    preguntasYObjeciones: arr(obj.preguntasYObjeciones).map(String),
-    planSemana: arr(obj.planSemana).map(p => typeof p === "string" ? { titulo: p } : p)
-  };
+  let last;
+  for (const c of [...cands, ...fixes]) { try { return JSON.parse(c); } catch (e) { last = e; } }
+  throw last || new Error("respuesta vacía");
 }
-async function generateInsights(report, signal) {
+class ClaudeError extends Error { constructor(msg, info = {}) { super(msg); this.info = info; } }
+// Como mucho 4 pedidos a Claude a la vez, para no chocar con el límite de velocidad (429).
+const CLAUDE_SLOTS = { used: 0, queue: [] };
+async function withClaudeSlot(fn) {
+  if (CLAUDE_SLOTS.used < 4) CLAUDE_SLOTS.used++; else await new Promise(res => CLAUDE_SLOTS.queue.push(res));
+  try { return await fn(); } finally { const next = CLAUDE_SLOTS.queue.shift(); if (next) next(); else CLAUDE_SLOTS.used--; }
+}
+// Un pedido a Claude. Reintenta solo ante 429 (límite de velocidad) y 529 (sobrecarga), hasta 2 veces.
+function callClaude(opts) { return withClaudeSlot(() => callClaudeNow(opts)); }
+async function callClaudeNow({ system, user, maxTokens, signal, label }) {
   const { anthropic } = getKeys();
-  if (!anthropic) throw new Error("Falta la API key de Anthropic. Configurala en ⚙️.");
-  const payload = buildClaudePayload(report);
-  let r;
-  try {
-    r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST", signal,
-      headers: { "x-api-key": anthropic, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: CFG.CLAUDE_MODEL, max_tokens: CFG.CLAUDE_MAX_TOKENS, system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: "Datos de las cuentas (JSON):\n" + JSON.stringify(payload) + "\n\nResponde solo JSON." }]
-      })
-    });
-  } catch (e) { if (signal?.aborted) throw new CancelError(); throw new Error("No se pudo conectar con Anthropic: " + e.message); }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    if (r.status === 401) throw new Error(`La API key de Anthropic no es válida${anthropic.startsWith("sk-ant-") ? "" : " (tiene que empezar con sk-ant-)"}. Revisala en ⚙️ y probala con “Probar conexión”. Detalle: ${j?.error?.message || "401"}`);
-    throw new Error("Anthropic: " + (j?.error?.message || "respondió " + r.status));
+  if (!anthropic) throw new ClaudeError("Falta la API key de Anthropic. Configurala en ⚙️.");
+  for (let attempt = 0; ; attempt++) {
+    let r;
+    try {
+      r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST", signal,
+        headers: { "x-api-key": anthropic, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "content-type": "application/json" },
+        body: JSON.stringify({ model: CFG.CLAUDE_MODEL, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] })
+      });
+    } catch (e) {
+      if (signal?.aborted) throw new CancelError();
+      throw new ClaudeError("No se pudo conectar con Anthropic: " + e.message);
+    }
+    const raw = await r.text();
+    let j = null; try { j = JSON.parse(raw); } catch { }
+    console.log(`[Claude · ${label}] HTTP ${r.status} · intento ${attempt + 1}`, j || raw);
+    if ((r.status === 429 || r.status === 529) && attempt < 2) {
+      const ra = Number(r.headers.get("retry-after"));
+      await sleep((ra > 0 ? Math.min(ra, 30) : 5 * (attempt + 1)) * 1000);
+      continue;
+    }
+    if (!r.ok) {
+      const msg = j?.error?.message || raw.slice(0, 300) || r.statusText;
+      const hint = r.status === 401 ? ` Revisá la key en ⚙️${anthropic.startsWith("sk-ant-") ? "" : " (tiene que empezar con sk-ant-)"}.` : (r.status === 429 || r.status === 529) ? " Se reintentó 2 veces." : "";
+      throw new ClaudeError(`Anthropic respondió HTTP ${r.status}${j?.error?.type ? ` (${j.error.type})` : ""}: ${msg}.${hint}`, { status: r.status, apiMessage: msg });
+    }
+    const text = (j?.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+    return { text, stop: j?.stop_reason, usage: j?.usage };
   }
-  if (j.stop_reason === "max_tokens") throw new Error("La respuesta de Claude se cortó por largo. Tocá “Generar insights” para reintentar.");
-  const text = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("");
-  return parseInsights(text);
 }
+const jsonError = (res, e) => new ClaudeError(`No se pudo leer el JSON que devolvió Claude (${e.message}). stop_reason: ${res.stop}. Inicio de la respuesta: “${res.text.slice(0, 300)}”`, { stop: res.stop });
+// Una lista. Si se corta por largo, reintenta una vez pidiendo menos puntos.
+async function generateSection(report, key, signal) {
+  const def = INSIGHT_DEFS[key];
+  if (def.kind === "classify") return classifyAngles(report, signal);
+  const user = "Datos de las cuentas (JSON):\n" + JSON.stringify(buildCompactPayload(report, def.data)) + "\n\nResponde solo con JSON válido, sin texto adicional.";
+  let n = 5;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await callClaude({ system: sectionPrompt(def, n), user, maxTokens: CFG.CLAUDE_SECTION_TOKENS, signal, label: key });
+    if (res.stop === "max_tokens") {
+      if (attempt === 0) { n = 3; continue; }
+      throw new ClaudeError(`La respuesta se cortó por largo incluso pidiendo menos puntos (stop_reason: max_tokens). Inicio: “${res.text.slice(0, 300)}”`, { stop: res.stop });
+    }
+    let obj;
+    try { obj = parseJSONLoose(res.text); } catch (e) { throw jsonError(res, e); }
+    if (def.kind === "summary") {
+      const h = Array.isArray(obj?.hallazgos) ? obj.hallazgos.map(String) : null, ac = Array.isArray(obj?.acciones) ? obj.acciones.map(String) : null;
+      if (!h || !ac) throw new ClaudeError(`El JSON no trae "hallazgos" y "acciones". stop_reason: ${res.stop}. Inicio de la respuesta: “${res.text.slice(0, 300)}”`, { stop: res.stop });
+      return { hallazgos: h.slice(0, 3), acciones: ac.slice(0, 3) };
+    }
+    const items = Array.isArray(obj) ? obj : Array.isArray(obj?.items) ? obj.items : Array.isArray(obj?.[key]) ? obj[key] : null;
+    if (!items) throw new ClaudeError(`El JSON no trae la lista "items". stop_reason: ${res.stop}. Inicio de la respuesta: “${res.text.slice(0, 300)}”`, { stop: res.stop });
+    if (def.kind === "plan") return items.map(p => typeof p === "string" ? { titulo: p } : p);
+    if (def.kind === "table") {
+      const pick = (v, opts, d) => opts.find(o => normText(o) === normText(v)) || d;
+      const ord = { Alta: 0, Media: 1, Baja: 2 };
+      return items.filter(x => x && typeof x === "object").map(x => ({
+        accion: String(x.accion || x.acción || ""), area: pick(x.area || x.área, ["Contenido", "Pauta", "Comercial", "Web"], "Contenido"),
+        prioridad: pick(x.prioridad, ["Alta", "Media", "Baja"], "Media"), evidencia: String(x.evidencia || "")
+      })).filter(x => x.accion).sort((x, y) => ord[x.prioridad] - ord[y.prioridad]);
+    }
+    return items.map(x => typeof x === "string" ? x : (x?.texto || x?.text || JSON.stringify(x)));
+  }
+}
+// Clasificación de ángulos: un pedido por cuenta (y se parte en dos si la respuesta se corta).
+async function classifyAngles(report, signal) {
+  const map = {};
+  await Promise.all(report.accounts.map(async a => {
+    const items = [
+      ...(a.M.postsByEng || []).map(p => [p.code, p.caption]),
+      ...(a.M.adsByDays || []).slice(0, 80).map(ad => [ad.code, [ad.titles[0], ad.texts[0]].filter(Boolean).join(" · ")])
+    ];
+    if (items.length) Object.assign(map, await classifyChunk(items, signal, a.name));
+  }));
+  if (!Object.keys(map).length) throw new ClaudeError("No hay posts ni anuncios para clasificar.");
+  return map;
+}
+async function classifyChunk(items, signal, label) {
+  const system = `Clasificá cada pieza de marketing de una institución educativa (post de Instagram o anuncio) en UN solo ángulo: el argumento principal que usa. Códigos:
+${ANGLES.map(x => `${x.k} = ${x.name} (${x.hint})`).join("\n")}
 
+Responde solo con JSON válido, sin texto adicional: un objeto con el código de cada pieza como clave y el código de ángulo como valor, por ejemplo {"P1.1": "TE", "A1.2": "PB"}. Incluí todas las piezas recibidas.`;
+  const user = items.map(([c, t]) => `${c} | ${trunc(t, 200).replace(/\s+/g, " ")}`).join("\n");
+  const res = await callClaude({ system, user, maxTokens: CFG.CLAUDE_SECTION_TOKENS, signal, label: "angulos · " + label });
+  if (res.stop === "max_tokens") {
+    if (items.length <= 10) throw new ClaudeError(`La clasificación de ${label} se cortó por largo (stop_reason: max_tokens).`, { stop: res.stop });
+    const h = Math.ceil(items.length / 2);
+    const [x, y] = await Promise.all([classifyChunk(items.slice(0, h), signal, label), classifyChunk(items.slice(h), signal, label)]);
+    return { ...x, ...y };
+  }
+  let obj;
+  try { obj = parseJSONLoose(res.text); } catch (e) { throw jsonError(res, e); }
+  const out = {};
+  for (const [c, v] of Object.entries(obj || {})) { const k = String(v).trim().toUpperCase().slice(0, 2); if (ANGLE_BY_KEY[k]) out[c] = k; }
+  return out;
+}
+// Genera las listas pedidas en paralelo. Cada una guarda su estado; si una falla, las demás quedan igual.
+async function generateInsights(report, keys = INSIGHT_KEYS, signal) {
+  report.insights = { ...emptyInsights(), ...(report.insights || {}) };
+  report.insightStatus = report.insightStatus || {};
+  for (const k of keys) report.insightStatus[k] = { status: "loading" };
+  onInsightsChange(report);
+  await Promise.all(keys.map(async k => {
+    try {
+      report.insights[k] = await generateSection(report, k, signal);
+      report.insightStatus[k] = { status: "ok", at: Date.now() };
+      if (k === "angulos") { applyAngles(report); onInsightsChange(report, true); }
+    } catch (e) {
+      if (e.cancel || signal?.aborted) { report.insightStatus[k] = { status: "error", error: "Cancelado." }; throw e.cancel ? e : new CancelError(); }
+      console.error(`[Claude · ${k}]`, e.message, e.info);
+      report.insightStatus[k] = { status: "error", error: e.message };
+    }
+    onInsightsChange(report);
+  }));
+  updateHistory(report);
+}
+function onInsightsChange(report, anglesChanged = false) {
+  if (CURRENT !== report || $("#viewResults").classList.contains("hidden")) return;
+  if (anglesChanged) { renderResumen(report); renderCuentas(report); renderOrganico(report); renderAnuncios(report); }
+  renderInsights(report);
+}
 /* =====================================================================
    RENDER
    ===================================================================== */
 let CURRENT = null;
 function accStyle(a) { return `--acc:${SLOTS[a.slotIndex].css}`; }
+const TAB_KEYS = ["resumen", "cuentas", "organico", "anuncios", "insights"];
 function openReport(report) {
   if (!report.accounts[0]?.M) computeReport(report);
   CURRENT = report;
+  ORG_FILTER = { plat: "all", type: "organico", acc: null, sort: "eng" };
+  ADS_FILTER = { plat: "all", acc: null, kind: "all", sort: "days" };
   $("#resTitle").textContent = report.client ? `Análisis de competencia · ${report.client}` : "Análisis de competencia";
   $("#resSub").textContent = `${fmtDate(report.createdAt)} · últimos ${report.days} días · ${report.accounts.map(a => a.name).join(", ")}${report.demo ? " · Datos de ejemplo (inventados)" : report.cost ? ` · Costo Apify: ${fmtUsd(report.cost)}` : ""}`;
-  renderResumen(report); renderCuentas(report); renderAnuncios(report); renderInsights(report);
+  renderResumen(report); renderCuentas(report); renderOrganico(report); renderAnuncios(report); renderInsights(report);
   selectTab("resumen");
   showView("viewResults");
 }
 function selectTab(k) {
   $$("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === k)));
-  for (const t of ["resumen", "cuentas", "anuncios", "insights"]) $("#tab-" + t).classList.toggle("hidden", t !== k);
+  for (const t of TAB_KEYS) $("#tab-" + t).classList.toggle("hidden", t !== k);
 }
 const statusLabel = (s, err) => ({ ok: "con datos", "sin-url": "sin datos (sin URL)", error: "sin datos" + (err ? `: ${err}` : ""), off: "no analizado", omitido: "sin datos (omitido)", proximamente: "próximamente", pend: "–" }[s] || s);
 function pageList(a) { return a.pages || (a.page ? [a.page] : []); }
@@ -1539,7 +1912,7 @@ function netPills(a) {
   const pill = (n, s, err) => s === "error"
     ? `<span class="badge b-coral" title="${esc(err || "")}">${n}: error</span>`
     : `<span class="badge ${s === "ok" ? "b-azul" : "b-lav"}">${n}: ${esc(statusLabel(s))}</span>`;
-  return pill("Instagram", a.status.ig, a.igError) + pill("Anuncios", a.status.ads, a.adsError) + pill("LinkedIn", a.status.li);
+  return pill("Instagram", a.status.ig, a.igError) + pill("Meta Ads", a.status.ads, a.adsError) + pill("LinkedIn", a.status.li);
 }
 function adsCountText(a, short = false) {
   const M = a.M;
@@ -1549,17 +1922,146 @@ function adsCountText(a, short = false) {
   const tot = M.adsTotal != null ? fmtN(M.adsTotal) : "?";
   return short ? `${tot} activos (${fmtN(M.adsSample)} analizados)` : `Se analizaron ${fmtN(M.adsSample)} de ${tot} anuncios activos${M.adsUnique !== M.adsSample ? ` (${fmtN(M.adsUnique)} únicos al agrupar versiones)` : ""}`;
 }
+function sustainedText(a) {
+  const M = a.M;
+  if (a.status.ads !== "ok") return "–";
+  return `${pluralize(M.adsSustained, "anuncio que se sostiene", "anuncios que se sostienen")}${M.adsP75 != null ? ` (activos hace ${fmtDuration(M.adsP75)} o más)` : ""}`;
+}
+const destTypeLabel = d => d.type === "Landing" ? (d.path && d.path !== "/" ? "Landing del programa" : "Web") : d.type;
+function destSummary(a) {
+  const d = a.M.destinations[0]; if (!d) return "–";
+  return `${destTypeLabel(d)}${d.host ? " · " + d.host : ""} (${fmtShare(d.n / a.M.adsUnique)} de los anuncios)`;
+}
 function sinDatos(a) {
   const out = [];
   if (a.status.ig === "error") out.push(`Instagram: ${a.igError || "sin datos"}`);
   if (a.status.ig === "sin-url") out.push("Instagram: sin datos (no se cargó URL)");
-  if (a.status.ads === "error") out.push(`Anuncios: ${a.adsError || "sin datos"}`);
-  if (a.status.ads === "ok" && !a.ads.length) out.push(`Anuncios: Meta no devolvió anuncios activos para ${pageList(a).map(p => "ID " + p.pageId).join(", ") || "la página"}${a.country && a.country !== "ALL" ? " en " + a.country : ""}.`);
-  if (a.status.ads === "sin-url") out.push("Anuncios: sin datos (no hay Facebook ni Instagram para buscar la página)");
-  if (a.status.ads === "omitido") out.push("Anuncios: omitidos (no se confirmó la página de Facebook)");
+  if (a.status.ads === "error") out.push(`Meta Ads: ${a.adsError || "sin datos"}`);
+  if (a.status.ads === "ok" && !a.ads.length) out.push(`Meta Ads: Meta no devolvió anuncios activos para ${pageList(a).map(p => "ID " + p.pageId).join(", ") || "la página"}${a.country && a.country !== "ALL" ? " en " + a.country : ""}.`);
+  if (a.status.ads === "sin-url") out.push("Meta Ads: sin datos (no hay Facebook ni Instagram para buscar la página)");
+  if (a.status.ads === "omitido") out.push("Meta Ads: omitidos (no se confirmó la página de Facebook)");
   if (a.status.li === "proximamente") out.push("LinkedIn: próximamente (todavía no se analiza)");
   return out;
 }
+const fmtWeek = x => x == null ? "–" : x.toLocaleString("es-AR", { maximumFractionDigits: 1 });
+/* ---------- Matriz por plataforma ---------- */
+const MATRIX_COLS = [["instagram", "Instagram orgánico"], ["meta", "Meta Ads"], ["google", "Google Ads"], ["linkedin", "LinkedIn Ads"]];
+function matrixCells(a) {
+  const M = a.M;
+  const ig = a.status.ig === "ok"
+    ? { v: `${fmtN(M.organicPosts)} orgánicos`, sub: `de ${pluralize(M.postsCount, "post")}` }
+    : { why: a.status.ig === "error" ? a.igError : a.status.ig === "sin-url" ? "No se cargó la URL de Instagram." : "No se analizaron posts." };
+  const meta = a.status.ads === "ok"
+    ? { v: `${M.adsTotal != null ? fmtN(M.adsTotal) : "?"} anuncios activos`, sub: `${fmtN(M.adsSample)} analizados` }
+    : { why: a.status.ads === "error" ? a.adsError : a.status.ads === "omitido" ? "No se confirmó la página de Facebook." : a.status.ads === "off" ? "No se analizaron anuncios." : "No hay página de Facebook ni ID cargado." };
+  return [ig, meta, { why: NO_SOURCE.google }, { why: NO_SOURCE.linkedin }];
+}
+function matrixHTML(r) {
+  return `<div class="table-wrap"><table class="cmp matrix">
+    <thead><tr><th scope="col">Competidor</th>${MATRIX_COLS.map(([k, l]) => `<th scope="col">${platChip(k)}${k === "instagram" ? ' <small class="muted">orgánico</small>' : ""}</th>`).join("")}</tr></thead>
+    <tbody>${r.accounts.map(a => `<tr><td style="${accStyle(a)}"><span class="dot"></span> ${esc(a.name)}</td>${matrixCells(a).map(c => c.v
+      ? `<td><b>${esc(c.v)}</b><br><small class="muted">${esc(c.sub || "")}</small></td>`
+      : `<td title="${esc(c.why || "Sin datos")}" aria-label="Sin datos: ${esc(c.why || "")}"><span class="muted">—</span> <small class="muted why">ⓘ</small></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:.75rem;margin-top:6px">Pasá el mouse por “—” para ver el motivo. Google Ads y LinkedIn Ads todavía no tienen fuente de datos conectada.</p>`;
+}
+function paidPlatformsHTML(r) {
+  const rows = r.accounts.map(a => {
+    const meta = a.status.ads === "ok" ? (a.M.adsTotal ?? a.M.adsUnique) : 0;
+    const vals = { meta, google: 0, linkedin: 0 }; const tot = meta;
+    return `<div class="chart-row" style="${accStyle(a)}"><span class="lbl" title="${esc(a.name)}">${esc(a.name)}</span><div>
+      <div class="stack" role="img" aria-label="Pauta de ${esc(a.name)}: Meta Ads ${fmtN(meta)} anuncios; Google Ads y LinkedIn Ads sin datos">
+        ${tot ? `<div style="width:100%"></div>` : ""}</div>
+      <div class="stack-txt">${tot ? `Meta Ads ${fmtN(vals.meta)} (100% de lo visible)` : "Sin pauta visible en Meta"} · Google Ads: sin datos · LinkedIn Ads: sin datos</div></div></div>`;
+  }).join("");
+  return `<div class="legend"><span><i></i>Meta Ads</span><span><i style="opacity:.55"></i>Google Ads</span><span><i style="opacity:.25"></i>LinkedIn Ads</span></div>${rows}
+    <p class="muted" style="font-size:.75rem">Por ahora solo se puede medir la pauta en Meta (Facebook e Instagram). Cuando se conecten Google y LinkedIn, las barras van a mostrar el reparto.</p>`;
+}
+/* ---------- Ángulos ---------- */
+function anglesChartHTML(a) {
+  const M = a.M;
+  const rows = ANGLES.filter(x => M.anglesOrg[x.k] || M.anglesPaid[x.k]);
+  if (!rows.length) return `<p class="muted">Sin posts ni anuncios para clasificar.</p>`;
+  const max = Math.max(1, ...rows.map(x => Math.max(M.anglesOrg[x.k], M.anglesPaid[x.k])));
+  return `<div class="angles">${rows.map(x => `<div class="ang-row"><span class="ang-l">${esc(x.name)}</span><div>
+      <div class="bar-track"><div class="bar" style="width:${M.anglesOrg[x.k] / max * 80}%"></div><span class="bar-val">${M.anglesOrg[x.k] || ""}</span></div>
+      <div class="bar-track"><div class="bar" style="width:${M.anglesPaid[x.k] / max * 80}%;opacity:.45"></div><span class="bar-val">${M.anglesPaid[x.k] || ""}</span></div></div></div>`).join("")}</div>`;
+}
+function bestWorksHTML(a) {
+  const M = a.M; const p = M.bestOrganic, ad = M.bestAd;
+  const item = (thumb, tags, angle, hook, meta) => `<div class="best"><div class="best-th">${thumb}</div><div><div class="tag-row">${tags}</div>
+    <div style="font-size:.8rem;margin-top:4px"><b>Ángulo:</b> ${esc(angleName(angle))}</div><div class="best-hook">“${esc(hook)}”</div><small class="muted">${meta}</small></div></div>`;
+  return `${p ? item(imgHTML(p.image, FORMAT_ICON[p.format]), platChip("instagram") + typeBadge("organico"), p.angle, hookOf(p.caption), `${fmtPct(p.eng)} de engagement · ${fmtX(p.mult)} su promedio orgánico · <span class="cite">${p.code}</span>`) : `<p class="muted">Sin posts orgánicos.</p>`}
+    ${ad ? item(imgHTML(ad.image, FORMAT_ICON[ad.dynamic ? "Dinámico" : ad.format]), platChip("meta") + typeBadge("ad"), ad.angle, hookOf(ad.titles[0] || ad.texts[0] || ""), `Activo hace ${fmtDuration(ad.days)}${ad.versions > 1 ? ` · ${ad.versions} versiones` : ""}${ad.sustained ? " · se sostiene" : ""} · <span class="cite">${ad.code}</span>`) : `<p class="muted">Sin anuncios.</p>`}`;
+}
+/* ---------- Ellos vs. nosotros ---------- */
+function versusData(r) {
+  const mine = r.accounts.find(a => a.mine); if (!mine) return null;
+  const comps = r.accounts.filter(a => !a.mine); if (!comps.length) return null;
+  const rows = [
+    { label: "Ángulo principal en orgánico", txt: a => angleName(a.M.topAngleOrg) },
+    { label: "Ángulo principal en pauta", txt: a => angleName(a.M.topAnglePaid) },
+    { label: "Formato más usado", txt: a => a.M.topFormat || "–" },
+    { label: "Frecuencia (posts por semana)", num: a => a.status.ig === "ok" ? a.M.postsPerWeek : null, fmt: fmtWeek },
+    { label: "Engagement orgánico", num: a => a.M.avgEngOrganic, fmt: fmtPct },
+    { label: "Anuncios activos", num: a => a.status.ads === "ok" ? a.M.adsTotal : null, fmt: fmtN },
+    { label: "Anuncios que se sostienen", num: a => a.status.ads === "ok" ? a.M.adsSustained : null, fmt: fmtN },
+    { label: "Destino principal", txt: a => a.status.ads === "ok" ? destSummary(a) : "–" }
+  ];
+  let ahead = 0, behind = 0, total = 0; const gaps = [];
+  for (const row of rows) {
+    if (!row.num) continue;
+    const m = row.num(mine);
+    row.marks = comps.map(c => { const v = row.num(c); if (m == null || v == null || v === m) return ""; total++; if (m > v) { ahead++; return "better"; } behind++; gaps.push({ row, c, rel: m ? v / m : Infinity }); return "behind"; });
+  }
+  gaps.sort((x, y) => y.rel - x.rel);
+  const used = a => new Set(ANGLES.filter(x => x.k !== "OT" && (a.M.anglesOrg[x.k] + a.M.anglesPaid[x.k]) > 0).map(x => x.k));
+  const mineUsed = used(mine);
+  const theyNotUs = ANGLES.filter(x => x.k !== "OT" && !mineUsed.has(x.k)).map(x => ({ angle: x, who: comps.filter(c => used(c).has(x.k)).map(c => c.name) })).filter(x => x.who.length);
+  const nobody = ANGLES.filter(x => x.k !== "OT" && r.accounts.every(a => !used(a).has(x.k)));
+  return { mine, comps, rows, ahead, behind, total, worst: gaps[0] || null, theyNotUs, nobody };
+}
+function versusHTML(r) {
+  const v = versusData(r); if (!v) return "";
+  const cols = [v.mine, ...v.comps];
+  return `<div class="card" style="margin-top:16px"><h3>Ellos vs. nosotros</h3>
+    <p style="font-size:.9rem"><b>${esc(versusConclusion(v))}</b></p>
+    <div class="table-wrap"><table class="cmp"><thead><tr><th scope="col">Indicador</th>${cols.map(a => `<th scope="col" style="${accStyle(a)}"><span class="dot"></span>${esc(a.name)}${a.mine ? " (nosotros)" : ""}</th>`).join("")}</tr></thead>
+    <tbody>${v.rows.map(row => `<tr><td>${row.label}</td>${cols.map((a, i) => {
+      const txt = row.num ? (row.num(a) == null ? "–" : row.fmt(row.num(a))) : row.txt(a);
+      const mark = i === 0 ? "" : (row.marks?.[i - 1] || "");
+      return `<td class="${mark ? "vs-" + mark : ""}"${mark ? ` title="${mark === "better" ? "Acá estamos mejor que " : "Acá estamos por detrás de "}${esc(a.name)}"` : ""}>${esc(txt)}${mark ? `<span class="sr-only"> (${mark === "better" ? "estamos mejor" : "estamos por detrás"})</span>` : ""}</td>`;
+    }).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="legend" style="margin-top:8px"><span><i class="lg-better"></i>Hacemos mejor que ellos</span><span><i class="lg-behind"></i>Estamos por detrás</span></div>
+    <div class="cols-2">
+      <div><h4>Ángulos que ellos usan y nosotros no</h4>${v.theyNotUs.length ? `<ul class="mini-list">${v.theyNotUs.map(x => `<li><span>${esc(x.angle.name)}</span><small>${esc(x.who.join(", "))}</small></li>`).join("")}</ul>` : '<p class="muted">Ninguno: usamos todos los ángulos que usan ellos.</p>'}</div>
+      <div><h4>Ángulos que nadie usa <small class="muted">(oportunidades)</small></h4>${v.nobody.length ? `<div class="chips">${v.nobody.map(x => `<span class="chip">${esc(x.name)}</span>`).join("")}</div>` : '<p class="muted">Todos los ángulos están cubiertos por alguna cuenta.</p>'}</div>
+    </div></div>`;
+}
+function versusConclusion(v) {
+  if (!v.total) return "Todavía no hay datos suficientes para comparar.";
+  return `Estamos por delante en ${v.ahead} de ${v.total} comparaciones y por detrás en ${v.behind}.${v.worst ? ` Donde más lejos estamos es en ${v.worst.row.label.toLowerCase()} frente a ${v.worst.c.name}.` : ""}`;
+}
+/* ---------- Conclusiones en lenguaje simple ---------- */
+function resumenConclusion(r) {
+  const withEng = r.accounts.filter(a => a.M.avgEngOrganic != null).sort((x, y) => y.M.avgEngOrganic - x.M.avgEngOrganic);
+  const withAds = r.accounts.filter(a => a.status.ads === "ok").sort((x, y) => (y.M.adsTotal ?? y.M.adsUnique) - (x.M.adsTotal ?? x.M.adsUnique));
+  const parts = [];
+  if (withEng[0]) parts.push(`${withEng[0].name} es la cuenta a la que más reacciona su audiencia sin pauta (${fmtPct(withEng[0].M.avgEngOrganic)} de engagement orgánico)`);
+  if (withAds[0]) parts.push(`${withAds[0].name} es la que más pauta (${fmtN(withAds[0].M.adsTotal ?? withAds[0].M.adsUnique)} anuncios activos)`);
+  return parts.length ? parts.join(" y ") + "." : "No hay datos suficientes para sacar conclusiones.";
+}
+function anglesConclusion(a) {
+  const o = a.M.topAngleOrg, p = a.M.topAnglePaid;
+  if (!o && !p) return `${a.name} no tiene piezas para clasificar.`;
+  return `${a.name} habla sobre todo de “${angleName(o || p)}” en ${o ? "sus publicaciones" : "sus anuncios"}${o && p ? (o === p ? " y también en sus anuncios" : ` y de “${angleName(p)}” en sus anuncios`) : ""}.`;
+}
+function accountConclusion(a) {
+  const M = a.M; const parts = [];
+  if (a.status.ig === "ok") parts.push(`publica ${fmtWeek(M.postsPerWeek)} veces por semana con un engagement orgánico de ${fmtPct(M.avgEngOrganic)}`);
+  if (a.status.ads === "ok") parts.push(`tiene ${fmtN(M.adsTotal ?? M.adsUnique)} anuncios activos, ${M.adsSustained} de ellos se sostienen`);
+  return parts.length ? `${a.name} ${parts.join(" y ")}.` : `${a.name}: sin datos para este período.`;
+}
+/* ---------- Resumen ejecutivo ---------- */
 function renderResumen(r) {
   const accs = r.accounts;
   const warn = accs.flatMap(a => sinDatos(a).map(t => `<li><b>${esc(a.name)}</b> · ${esc(t)}</li>`));
@@ -1570,40 +2072,46 @@ function renderResumen(r) {
     return `<div class="card kpi-card" style="${accStyle(a)}">
       <h3><span class="dot"></span>${esc(a.name)}${a.mine ? ' <span class="badge b-azul">Mi cuenta</span>' : ""}</h3>
       ${a.status.ig === "error" ? `<div class="err-msg" style="margin:0 0 12px"><b>Instagram:</b> ${esc(a.igError || "error desconocido")}</div>` : ""}
-      ${a.status.ads === "error" ? `<div class="err-msg" style="margin:0 0 12px"><b>Anuncios:</b> ${esc(a.adsError || "error desconocido")}</div>` : ""}
+      ${a.status.ads === "error" ? `<div class="err-msg" style="margin:0 0 12px"><b>Meta Ads:</b> ${esc(a.adsError || "error desconocido")}</div>` : ""}
       <dl class="kpi-list">
-        <div><dt>Posts por semana</dt><dd>${a.status.ig === "ok" ? M.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 }) : igNA}</dd></div>
+        <div><dt>Posts por semana</dt><dd>${a.status.ig === "ok" ? fmtWeek(M.postsPerWeek) : igNA}</dd></div>
+        <div><dt>Engagement orgánico · total</dt><dd>${a.status.ig === "ok" ? `${fmtPct(M.avgEngOrganic)} <small class="muted">· ${fmtPct(M.avgEng)} total</small>` : igNA}</dd></div>
         <div><dt>Formatos más usados</dt><dd>${a.status.ig === "ok" ? fm : igNA}</dd></div>
         <div><dt>Temas frecuentes</dt><dd>${M.topics.length ? `<div class="chips">${M.topics.slice(0, 4).map(t => `<span class="chip">${esc(t.w)}</span>`).join("")}</div>` : "–"}</dd></div>
         <div><dt>Anuncios activos</dt><dd>${esc(adsCountText(a, true))}</dd></div>
+        <div><dt>Anuncios que se sostienen</dt><dd>${esc(sustainedText(a))}</dd></div>
         <div><dt>Likes promedio por post</dt><dd>${M.hiddenLikes && M.avgLikes == null ? "Likes ocultos" : M.avgLikes != null ? `${fmtN(M.avgLikes)} <small>(rango ${fmtN(M.minLikes)}–${fmtN(M.maxLikes)})</small>` : "–"}</dd></div>
       </dl></div>`;
   }).join("");
   const rows = [
     ["Seguidores", a => fmtN(a.M.followers)],
     ["Posts analizados", a => a.status.ig === "ok" ? fmtN(a.M.postsCount) : a.status.ig === "error" ? "Error: " + trunc(a.igError, 90) : igStatusShort(a)],
-    ["Posts por semana", a => a.status.ig === "ok" ? a.M.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 }) : "–"],
-    ["Engagement promedio", a => fmtPct(a.M.avgEng) + (a.M.hiddenLikes ? " *" : "")],
+    ["Posts por semana", a => a.status.ig === "ok" ? fmtWeek(a.M.postsPerWeek) : "–"],
+    ["Engagement orgánico", a => fmtPct(a.M.avgEngOrganic)],
+    ["Engagement total", a => fmtPct(a.M.avgEng) + (a.M.hiddenLikes ? " *" : "")],
+    ["% de posts con pauta", a => a.status.ig === "ok" && a.M.postsCount ? `${fmtShare(a.M.paidShare)} (${a.M.paidPosts} con pauta · ${a.M.possiblePosts} posible)` : "–"],
     ["Likes promedio (rango)", a => a.M.avgLikes != null ? `${fmtN(a.M.avgLikes)} (${fmtN(a.M.minLikes)}–${fmtN(a.M.maxLikes)})` : (a.M.hiddenLikes ? "Ocultos" : "–")],
     ["Comentarios promedio", a => a.M.postsCount ? fmtN(a.M.avgComments) : "–"],
     ["Reproducciones promedio (Reels)", a => fmtN(a.M.avgPlays)],
     ["Formato más usado", a => a.M.topFormat || "–"],
     ["Formato con más engagement", a => a.M.bestFormat || "–"],
-    ["Temas principales", a => a.M.topics.slice(0, 3).map(t => t.w).join(", ") || "–"],
+    ["Temas principales", a => a.M.topics.slice(0, 3).map(t => t.w).join(", ") || "–", "Los temas que más repite en sus publicaciones."],
     ["Cuándo publica más", a => a.M.topDays.length ? `${a.M.topDays.map(d => DAYS_ES_LONG[d.d]).join(", ")} · ${a.M.topHours.slice(0, 2).map(h => h.h + " h").join(", ")}` : "–"],
     ["Anuncios activos", a => adsCountText(a, true)],
-    ["Anuncios “Probado”", a => a.status.ads === "ok" ? fmtN(a.M.adsProven) : "–"],
-    ["Días activo (mediana)", a => a.M.adsMedianDays != null ? fmtN(a.M.adsMedianDays) + " días" : "–"],
-    ["Destino principal", a => a.M.destinations[0] ? `${a.M.destinations[0].label} (${fmtShare(a.M.destinations[0].n / a.M.adsUnique)})` : "–"],
+    ["Anuncios que se sostienen", a => sustainedText(a), SUSTAIN_EXPLAIN],
+    ["Días activo (mediana)", a => a.M.adsMedianDays != null ? fmtDuration(a.M.adsMedianDays) : "–"],
+    ["Destino principal", a => a.status.ads === "ok" ? destSummary(a) : "–", "A dónde lleva la mayoría de sus anuncios cuando alguien hace clic."],
     ["CTA más usado", a => a.M.ctas[0]?.c || "–"]
   ];
   const table = `<div class="table-wrap"><table class="cmp">
     <thead><tr><th scope="col">Métrica</th>${accs.map(a => `<th scope="col" style="${accStyle(a)}"><span class="dot"></span>${esc(a.name)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(([l, fn]) => `<tr><td>${l}</td>${accs.map(a => `<td>${esc(fn(a))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    <p class="muted" style="font-size:.75rem;margin-top:6px">Engagement = (likes + comentarios) ÷ seguidores, promedio por post del período.${accs.some(a => a.M.hiddenLikes) ? " * La cuenta oculta los likes en algunos posts: su engagement solo cuenta comentarios en esos posts." : ""} Los porcentajes de anuncios son sobre la muestra analizada.</p>`;
-  const maxEng = Math.max(0, ...accs.map(a => a.M.avgEng || 0));
-  const engBars = accs.filter(a => a.M.avgEng != null).map(a => `<div class="chart-row" style="${accStyle(a)}"><span class="lbl" title="${esc(a.name)}">${esc(a.name)}</span>
-      <div class="bar-track"><div class="bar" style="width:${maxEng ? Math.max(2, a.M.avgEng / maxEng * 85) : 2}%"></div><span class="bar-val">${fmtPct(a.M.avgEng)}</span></div></div>`).join("") || `<p class="muted">Sin datos de engagement.</p>`;
+    <tbody>${rows.map(([l, fn, sub]) => `<tr><td>${l}${sub ? `<br><small class="muted" style="font-weight:400">${sub}</small>` : ""}</td>${accs.map(a => `<td>${esc(fn(a))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:.75rem;margin-top:6px">Engagement = (likes + comentarios) ÷ seguidores, promedio por post del período. El orgánico excluye los posts con pauta o posible pauta.${accs.some(a => a.M.hiddenLikes) ? " * La cuenta oculta los likes en algunos posts: su engagement solo cuenta comentarios en esos posts." : ""} Los porcentajes de anuncios son sobre la muestra analizada.</p>`;
+  const maxEng = Math.max(0, ...accs.map(a => Math.max(a.M.avgEng || 0, a.M.avgEngOrganic || 0)));
+  const w = x => maxEng && x ? Math.max(2, x / maxEng * 80) : 0;
+  const engBars = accs.filter(a => a.M.avgEng != null).map(a => `<div class="chart-row" style="${accStyle(a)}"><span class="lbl" title="${esc(a.name)}">${esc(a.name)}</span><div>
+      <div class="bar-track"><div class="bar" style="width:${w(a.M.avgEngOrganic)}%"></div><span class="bar-val">${fmtPct(a.M.avgEngOrganic)}</span></div>
+      <div class="bar-track" style="margin-top:3px"><div class="bar" style="width:${w(a.M.avgEng)}%;opacity:.4"></div><span class="bar-val">${fmtPct(a.M.avgEng)}</span></div></div></div>`).join("") || `<p class="muted">Sin datos de engagement.</p>`;
   const mix = accs.filter(a => a.M.postsCount).map(a => {
     const f = a.M.formats;
     return `<div class="chart-row" style="${accStyle(a)}"><span class="lbl" title="${esc(a.name)}">${esc(a.name)}</span><div>
@@ -1612,14 +2120,28 @@ function renderResumen(r) {
       <div class="stack-txt">Reel ${fmtShare(f.Reel.share)} · Carrusel ${fmtShare(f.Carrusel.share)} · Imagen ${fmtShare(f.Imagen.share)}</div></div></div>`;
   }).join("") || `<p class="muted">Sin posts en el período.</p>`;
   const heats = accs.filter(a => a.M.postsCount).map(a => `<div style="${accStyle(a)}"><h4><span class="dot"></span>${esc(a.name)}</h4>${heatHTML(a)}</div>`).join("") || `<p class="muted">Sin posts en el período.</p>`;
+  const angles = accs.map(a => `<div class="card" style="${accStyle(a)};border-top:6px solid var(--acc)">
+      <h4><span class="dot"></span> ${esc(a.name)}</h4><p style="font-size:.85rem">${esc(anglesConclusion(a))}</p>${anglesChartHTML(a)}
+      <h4 style="margin-top:14px">Lo que mejor le funciona</h4>${bestWorksHTML(a)}</div>`).join("");
   $("#tab-resumen").innerHTML = `
+    <p class="lead">${esc(resumenConclusion(r))}</p>
     ${warn.length ? `<div class="notice warn"><b>Redes sin datos</b><ul style="margin:6px 0 0;padding-left:1.2em">${warn.join("")}</ul></div>` : ""}
+    <div class="notice">${PAUTA_NOTE}</div>
     <div class="grid g-accounts">${kpis}</div>
+    <div class="grid g-2" style="margin-top:28px">
+      <div class="card"><h3>Dónde está cada competidor</h3><p class="muted" style="font-size:.8rem">Publicaciones orgánicas y anuncios activos por plataforma.</p>${matrixHTML(r)}</div>
+      <div class="card"><h3>En qué plataformas concentra su pauta</h3>${paidPlatformsHTML(r)}</div>
+    </div>
     <h2 style="margin-top:32px">Comparativa</h2>${table}
     <div class="grid g-2" style="margin-top:28px">
-      <div class="card"><h3>Engagement promedio por post</h3>${engBars}</div>
+      <div class="card"><h3>Engagement por post</h3><div class="legend"><span><i></i>Orgánico</span><span><i style="opacity:.4"></i>Total (incluye pauta)</span></div>${engBars}</div>
       <div class="card"><h3>Mix de formatos</h3><div class="legend"><span><i></i>Reel</span><span><i style="opacity:.55"></i>Carrusel</span><span><i style="opacity:.25"></i>Imagen</span></div>${mix}</div>
     </div>
+    <h2 style="margin-top:32px">Ángulos que usa cada competidor</h2>
+    <p class="muted" style="font-size:.85rem">El argumento principal de cada post y anuncio. ${r.anglesSource === "claude" ? "Clasificado por Claude." : "Clasificación automática por palabras clave; se afina cuando Claude genera “Ángulos” en la pestaña Insights."}</p>
+    <div class="legend"><span><i></i>Orgánico (posts sin pauta)</span><span><i style="opacity:.45"></i>Pauta (anuncios)</span></div>
+    <div class="grid g-2">${angles}</div>
+    ${versusHTML(r)}
     <div class="card" style="margin-top:16px"><h3>Cuándo publican (día × hora local)</h3><p class="muted" style="font-size:.8rem">Cuanto más intenso el color, más posts en esa franja.</p><div class="heats">${heats}</div></div>`;
 }
 function heatHTML(a) {
@@ -1634,27 +2156,67 @@ function heatHTML(a) {
   }
   return h + "</div>";
 }
-function postCard(p, a) {
-  const engBadge = p.eng != null ? `<span class="badge b-azul">${fmtPct(p.eng)}${p.mult != null ? ` · ${fmtX(p.mult)} el promedio` : ""}</span>` : "";
+/* ---------- Tarjetas ---------- */
+function postCard(p, a, showAcc = false) {
+  const tip = p.paid === "pauta" ? `Coincide con el anuncio ${p.adCode} (${p.paidVia === "imagen" ? "misma imagen" : "mismo texto"}).` : null;
+  const engBadge = p.eng != null ? `<span class="badge b-azul">${fmtPct(p.eng)}${p.mult != null ? ` · ${fmtX(p.mult)} el promedio orgánico` : ""}</span>` : "";
+  const adLink = p.paid === "pauta" && CURRENT?.codeMap[p.adCode] ? ` <a class="cite" href="${esc(CURRENT.codeMap[p.adCode].url || "#")}" target="_blank" rel="noopener" title="Ver el anuncio vinculado">${p.adCode}</a>` : "";
   return `<article class="post" style="${accStyle(a)}">
     <a class="thumb" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Ver post en Instagram">${imgHTML(p.image, FORMAT_ICON[p.format])}<span class="tag badge b-tinta">${p.format}</span></a>
-    <div class="post-body">${engBadge}<div class="cap">${esc(trunc(p.caption, 140)) || "<small>Sin texto</small>"}</div>
-      <div class="post-meta"><span>♥ ${p.likes == null ? "oculto" : fmtN(p.likes)}</span><span>💬 ${fmtN(p.comments)}</span>${p.plays != null ? `<span>▶ ${fmtN(p.plays)}</span>` : ""}<span>${fmtDateShort(p.ts)}</span><span class="cite">${p.code}</span></div>
+    <div class="post-body">
+      ${showAcc ? `<div class="ad-acc"><span class="dot"></span>${esc(a.name)}</div>` : ""}
+      <div class="tag-row">${platChip("instagram")}${typeBadge(p.paid, tip)}${adLink}</div>
+      ${engBadge}<div class="cap">${esc(trunc(p.caption, 140)) || "<small>Sin texto</small>"}</div>
+      <div class="post-meta"><span>♥ ${p.likes == null ? "oculto" : fmtN(p.likes)}</span><span>💬 ${fmtN(p.comments)}</span>${p.plays != null ? `<span>▶ ${fmtN(p.plays)}</span>` : ""}<span>${fmtDateShort(p.ts)}</span><span title="Ángulo">${esc(angleName(p.angle))}</span><span class="cite">${p.code}</span></div>
     </div></article>`;
 }
-function renderPosts(idx, mode) {
+function postMatches(p, type) { return type === "all" || (type === "paid" ? p.paid !== "organico" : p.paid === type); }
+function renderPosts(idx) {
   const a = CURRENT.accounts[idx];
-  const list = mode === "recent" ? [...a.posts].sort((x, y) => (y.ts || 0) - (x.ts || 0)) : a.M.postsByEng;
-  $(`#posts-${idx}`).innerHTML = list.slice(0, 6).map(p => postCard(p, a)).join("") || `<p class="muted">Sin posts en el período.</p>`;
+  const filter = $(`#tab-cuentas [data-pfilter="${idx}"]`)?.value || "organico";
+  const sort = $(`#tab-cuentas [data-sort="${idx}"]`)?.value || "eng";
+  let list = sort === "recent" ? [...a.posts].sort((x, y) => (y.ts || 0) - (x.ts || 0)) : a.M.postsByEng;
+  list = list.filter(p => postMatches(p, filter));
+  $(`#posts-${idx}`).innerHTML = list.slice(0, 6).map(p => postCard(p, a)).join("") || `<p class="muted">No hay posts con ese filtro.</p>`;
 }
+function adCard(ad, a) {
+  const media = ad.video
+    ? `<video controls preload="none" playsinline ${ad.image ? `poster="${esc(ad.image)}"` : ""} src="${esc(ad.video)}"></video>`
+    : imgHTML(ad.image, FORMAT_ICON[ad.dynamic ? "Dinámico" : ad.format]);
+  const [first, ...rest] = ad.texts;
+  const promoted = ad.promotedPost && CURRENT?.codeMap[ad.promotedPost];
+  return `<article class="ad" style="${accStyle(a)}">
+    <div class="thumb">${media}</div>
+    <div class="ad-body">
+      <div class="ad-acc"><span class="dot"></span>${esc(a.name)} <span class="cite" style="margin-left:auto">${ad.code}</span></div>
+      <div class="tag-row">${platChip(ad.platform || "meta", ad.platformSub)}${typeBadge("ad")}</div>
+      <div class="ad-badges">
+        <span class="badge ${ad.sustained ? "b-coral" : "b-lav"}"${ad.sustained ? ` title="Se sostiene: ${esc(SUSTAIN_EXPLAIN)}"` : ""}>Activo hace ${fmtDuration(ad.days)}${ad.versions > 1 ? ` · ${ad.versions} versiones` : ""}</span>
+        ${ad.dynamic ? `<span class="badge b-lav">Dinámico · ${pluralize(ad.texts.length, "texto", "textos")}</span>` : `<span class="badge b-lav">${ad.format}</span>`}
+        <span class="badge chip-w" title="Ángulo">${esc(angleName(ad.angle))}</span>
+      </div>
+      ${promoted ? `<div style="font-size:.78rem">Promociona el post orgánico <a class="cite" href="${esc(promoted.url || "#")}" target="_blank" rel="noopener">${ad.promotedPost}</a></div>` : ""}
+      ${ad.titles[0] ? `<b>${esc(ad.titles[0])}</b>` : ""}
+      <div class="ad-text">${first ? esc(first) : '<span class="muted">Sin texto visible</span>'}</div>
+      ${rest.length ? `<details><summary>Ver ${rest.length} texto${rest.length > 1 ? "s" : ""} más que prueba</summary>${rest.map(t => `<div class="alt">${esc(t)}</div>`).join("")}</details>` : ""}
+      <div class="ad-foot">
+        <span>CTA: <b>${esc(ad.cta || "–")}</b></span>
+        <span>Destino: <b>${esc(ad.destType)}</b>${ad.link && ad.destType !== "Formulario de Meta" ? ` · <a href="${esc(ad.link)}" target="_blank" rel="noopener">${esc(trunc((ad.dest.host || "") + (ad.dest.path && ad.dest.path !== "/" ? ad.dest.path : ""), 48))}</a>` : ""}</span>
+        ${ad.start ? `<span>Activo desde el ${fmtDate(ad.start)}</span>` : ""}
+        ${ad.platforms.length ? `<span>Se ve en: ${esc(ad.platforms.join(", "))}</span>` : ""}
+        ${ad.libraryUrl ? `<a href="${esc(ad.libraryUrl)}" target="_blank" rel="noopener">Ver en la Biblioteca de Anuncios</a>` : ""}
+      </div>
+    </div></article>`;
+}
+/* ---------- Por competidor ---------- */
 function renderCuentas(r) {
-  $("#tab-cuentas").innerHTML = r.accounts.map((a, idx) => {
+  $("#tab-cuentas").innerHTML = `<div class="notice">${PAUTA_NOTE}</div>` + r.accounts.map((a, idx) => {
     const M = a.M; const p = a.profile;
     const notes = [...sinDatos(a), ...a.notes];
     if (M.hiddenLikes) notes.unshift("Esta cuenta oculta los likes en algunos posts: en esos posts el engagement solo cuenta comentarios.");
     const fmts = Object.entries(M.formats).map(([k, v]) => `<li><span>${FORMAT_ICON[k]} ${k}</span><span>${pluralize(v.n, "post")} · ${fmtShare(v.share)} · eng. ${fmtPct(v.eng)}</span></li>`).join("");
     const maxDest = M.destinations[0]?.n || 1;
-    const dests = M.destinations.slice(0, 6).map(d => `<li style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${d.url && d.type === "Landing" ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a>` : esc(d.label)} <small>· ${esc(d.type)}</small></span><b>${d.n}</b></div><div class="dest-bar" style="width:${d.n / maxDest * 100}%"></div></li>`).join("");
+    const dests = M.destinations.slice(0, 6).map(d => `<li style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${d.url && d.type === "Landing" ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a>` : esc(d.label)} <small>· ${esc(destTypeLabel(d))}</small></span><b>${d.n}</b></div><div class="dest-bar" style="width:${d.n / maxDest * 100}%"></div></li>`).join("");
     return `<section class="card acc-section" style="${accStyle(a)}" aria-labelledby="acc-h-${idx}">
       <div class="acc-head">
         <span class="avatar">${imgHTML(p?.pic || a.page?.pic, a.mine ? "⭐" : "👤")}</span>
@@ -1662,91 +2224,113 @@ function renderCuentas(r) {
           <div class="muted" style="font-size:.85rem">${a.igUser ? `<a href="${esc(a.igUrl)}" target="_blank" rel="noopener">@${esc(a.igUser)}</a> · ` : ""}${M.followers != null ? fmtN(M.followers) + " seguidores" : ""}${pagesHTML(a) ? ` · Facebook: ${pagesHTML(a)}` : ""}</div></div>
         <div class="net-pills">${netPills(a)}</div>
       </div>
+      <p class="lead" style="font-size:.95rem">${esc(accountConclusion(a))}</p>
       ${notes.length ? `<div class="notice warn"><ul style="margin:0;padding-left:1.2em">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
+      <h3 class="plat-h">${platChip("instagram")} ${typeBadge("organico")} <span>Publicaciones</span></h3>
       ${a.status.ig === "ok" ? `
       <div class="stat-row">
         <div class="stat"><b>${fmtN(M.postsCount)}</b><small>posts en ${r.days} días</small></div>
-        <div class="stat"><b>${M.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 })}</b><small>posts por semana</small></div>
-        <div class="stat"><b>${fmtPct(M.avgEng)}</b><small>engagement promedio</small></div>
+        <div class="stat"><b>${fmtWeek(M.postsPerWeek)}</b><small>posts por semana</small></div>
+        <div class="stat"><b>${fmtPct(M.avgEngOrganic)}</b><small>engagement orgánico</small></div>
+        <div class="stat"><b>${fmtPct(M.avgEng)}</b><small>engagement total (con pauta)</small></div>
+        <div class="stat"><b>${fmtShare(M.paidShare)}</b><small>posts con pauta (${M.paidPosts} + ${M.possiblePosts} posible)</small></div>
         <div class="stat"><b>${M.avgLikes != null ? fmtN(M.avgLikes) : "Ocultos"}</b><small>likes prom. ${M.avgLikes != null ? `(${fmtN(M.minLikes)}–${fmtN(M.maxLikes)})` : ""}</small></div>
         <div class="stat"><b>${fmtN(M.avgComments)}</b><small>comentarios prom.</small></div>
         <div class="stat"><b>${fmtN(M.avgPlays)}</b><small>reproducciones prom. (Reels)</small></div>
       </div>
-      <div class="posts-head"><h3 style="margin:0">Posts destacados</h3>
-        <label class="muted" style="font-size:.85rem">Ordenar por <select data-sort="${idx}" aria-label="Ordenar posts de ${esc(a.name)}"><option value="eng">Más engagement</option><option value="recent">Más recientes</option></select></label></div>
+      <div class="posts-head"><h4 style="margin:0">Posts con más engagement</h4>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label class="muted" style="font-size:.85rem">Mostrar <select data-pfilter="${idx}" aria-label="Filtrar posts de ${esc(a.name)}"><option value="organico">Solo orgánicos</option><option value="all">Todos</option><option value="paid">Solo con pauta</option></select></label>
+          <label class="muted" style="font-size:.85rem">Ordenar por <select data-sort="${idx}" aria-label="Ordenar posts de ${esc(a.name)}"><option value="eng">Más engagement</option><option value="recent">Más recientes</option></select></label></div></div>
       <div class="posts-grid" id="posts-${idx}"></div>
       <div class="cols-2">
         <div><h4>Formatos</h4><ul class="mini-list">${fmts}</ul></div>
         <div><h4>Temas y palabras clave</h4><div class="chips">${M.topics.map(t => `<span class="chip">${esc(t.w)} <small>×${t.n}</small></span>`).join("") || '<span class="muted">–</span>'}</div>
           <h4 style="margin-top:12px">Hashtags</h4><div class="chips">${M.hashtags.map(h => `<span class="chip chip-w">#${esc(h.h)} <small>×${h.n}</small></span>`).join("") || '<span class="muted">–</span>'}</div></div>
         <div><h4>Cuándo publica</h4>${heatHTML(a)}<p class="muted" style="font-size:.8rem;margin-top:6px">${M.topHours.length ? `Horarios más frecuentes: ${M.topHours.map(h => `${h.h}–${h.h + 1} h (${h.n})`).join(", ")}. Días: ${M.topDays.map(d => DAYS_ES_LONG[d.d]).join(", ")}.` : ""} Hora local de esta computadora.</p></div>
-      </div>` : ""}
+      </div>` : `<p class="muted">Sin datos de Instagram.</p>`}
+      <h3 class="plat-h">${platChip("meta")} ${typeBadge("ad")} <span>Anuncios</span></h3>
       ${a.status.ads === "ok" ? `
-      <div class="cols-2">
-        <div><h4>Anuncios activos</h4><p style="font-size:.9rem">${esc(adsCountText(a))}</p>
-          <ul class="mini-list"><li><span>Con varias versiones</span><b>${fmtN(M.adsMultiVersion)}</b></li><li><span>“Probado”</span><b>${fmtN(M.adsProven)}</b></li>
+      <div class="cols-2" style="margin-top:0">
+        <div><p style="font-size:.9rem">${esc(adsCountText(a))}</p>
+          <ul class="mini-list"><li><span>Con varias versiones</span><b>${fmtN(M.adsMultiVersion)}</b></li>
+          <li><span>Se sostienen</span><b>${esc(sustainedText(a))}</b></li>
+          <li><span>Promocionan un post orgánico</span><b>${fmtN(M.paidPosts)}</b></li>
           <li><span>Dinámicos</span><b>${fmtN(M.adsDynamic)}${M.adsDynamic ? ` · prueban ${pluralize(M.dynTexts, "texto distinto", "textos distintos")}` : ""}</b></li>
           <li><span>Formatos (sin dinámicos)</span><b>${M.adFormats.filter(x => x.n).map(x => `${x.f} ${x.n}`).join(" · ") || "–"}</b></li>
-          <li><span>Días activo (mediana)</span><b>${fmtN(M.adsMedianDays)}</b></li>
+          <li><span>Días activo (mediana)</span><b>${fmtDuration(M.adsMedianDays)}</b></li>
           <li><span>CTA</span><b>${M.ctas.slice(0, 3).map(c => `${esc(c.c)} (${c.n})`).join(" · ") || "–"}</b></li></ul>
           <button class="btn btn-ghost btn-sm" type="button" style="margin-top:10px" data-goads="${idx}">Ver sus anuncios</button></div>
         <div><h4>En qué programas invierte <small class="muted">(anuncios por destino)</small></h4><ul class="mini-list">${dests || "<li>–</li>"}</ul></div>
-      </div>` : ""}
+      </div>` : `<p class="muted">${esc(adsCountText(a))}</p>`}
+      <h3 class="plat-h">${platChip("google")} ${typeBadge("ad")}</h3><p class="muted">${NO_SOURCE.google}</p>
+      <h3 class="plat-h">${platChip("linkedin")} ${typeBadge("ad")}</h3><p class="muted">${NO_SOURCE.linkedin}</p>
     </section>`;
   }).join("");
-  r.accounts.forEach((a, idx) => { if (a.status.ig === "ok") renderPosts(idx, "eng"); });
-  $$("#tab-cuentas [data-sort]").forEach(s => s.addEventListener("change", () => renderPosts(Number(s.dataset.sort), s.value)));
+  r.accounts.forEach((a, idx) => { if (a.status.ig === "ok") renderPosts(idx); });
+  $$("#tab-cuentas [data-sort], #tab-cuentas [data-pfilter]").forEach(s => s.addEventListener("change", () => renderPosts(Number(s.dataset.sort ?? s.dataset.pfilter))));
   $$("#tab-cuentas [data-goads]").forEach(b => b.addEventListener("click", () => { ADS_FILTER.acc = new Set([Number(b.dataset.goads)]); renderAnuncios(CURRENT); selectTab("anuncios"); window.scrollTo({ top: 0 }); }));
 }
-let ADS_FILTER = { acc: null, proven: false, sort: "days" };
-function adCard(ad, a) {
-  const media = ad.video
-    ? `<video controls preload="none" playsinline ${ad.image ? `poster="${esc(ad.image)}"` : ""} src="${esc(ad.video)}"></video>`
-    : imgHTML(ad.image, FORMAT_ICON[ad.dynamic ? "Dinámico" : ad.format]);
-  const [first, ...rest] = ad.texts;
-  return `<article class="ad" style="${accStyle(a)}">
-    <div class="thumb">${media}</div>
-    <div class="ad-body">
-      <div class="ad-acc"><span class="dot"></span>${esc(a.name)} <span class="cite" style="margin-left:auto">${ad.code}</span></div>
-      <div class="ad-badges">
-        ${ad.proven ? '<span class="badge b-coral">Probado</span>' : ""}
-        ${ad.versions > 1 ? `<span class="badge b-lav">${ad.versions} versiones</span>` : ""}
-        ${ad.dynamic ? `<span class="badge b-lav">Dinámico · ${pluralize(ad.texts.length, "texto", "textos")}</span>` : `<span class="badge b-lav">${ad.format}</span>`}
-      </div>
-      ${ad.titles[0] ? `<b>${esc(ad.titles[0])}</b>` : ""}
-      <div class="ad-text">${first ? esc(first) : '<span class="muted">Sin texto visible</span>'}</div>
-      ${rest.length ? `<details><summary>Ver ${rest.length} texto${rest.length > 1 ? "s" : ""} más que prueba</summary>${rest.map(t => `<div class="alt">${esc(t)}</div>`).join("")}</details>` : ""}
-      <div class="ad-foot">
-        <span>CTA: <b>${esc(ad.cta || "–")}</b></span>
-        <span>Destino: <b>${esc(ad.destType)}</b>${ad.link && ad.destType !== "Formulario de Meta" ? ` · <a href="${esc(ad.link)}" target="_blank" rel="noopener">${esc(trunc((ad.dest.host || "") + (ad.dest.path && ad.dest.path !== "/" ? ad.dest.path : ""), 48))}</a>` : ""}</span>
-        <span>Activo hace <b>${ad.days != null ? pluralize(ad.days, "día") : "?"}</b>${ad.start ? ` (desde ${fmtDate(ad.start)})` : ""}</span>
-        ${ad.platforms.length ? `<span>Plataformas: ${esc(ad.platforms.join(", "))}</span>` : ""}
-        ${ad.libraryUrl ? `<a href="${esc(ad.libraryUrl)}" target="_blank" rel="noopener">Ver en la Biblioteca de Anuncios</a>` : ""}
-      </div>
-    </div></article>`;
+/* ---------- Pestaña Orgánico ---------- */
+let ORG_FILTER = { plat: "all", type: "organico", acc: null, sort: "eng" };
+function accFilterChips(accs, set, attr, countFn) {
+  return accs.map((a, i) => `<button type="button" class="fbtn" style="${accStyle(a)}" data-${attr}="${i}" aria-pressed="${set.has(i)}"><span class="dot"></span>${esc(a.name)} (${countFn(a)})</button>`).join("");
 }
+function renderOrganico(r) {
+  const accs = r.accounts;
+  if (!ORG_FILTER.acc) ORG_FILTER.acc = new Set(accs.map((a, i) => i));
+  let all = [];
+  accs.forEach((a, i) => { if (ORG_FILTER.acc.has(i) && (ORG_FILTER.plat === "all" || ORG_FILTER.plat === "instagram")) for (const p of a.posts || []) if (postMatches(p, ORG_FILTER.type)) all.push({ p, a }); });
+  all.sort(ORG_FILTER.sort === "recent" ? (x, y) => (y.p.ts || 0) - (x.p.ts || 0) : (x, y) => (y.p.eng ?? -1) - (x.p.eng ?? -1));
+  const totalPosts = accs.reduce((s, a) => s + (a.posts?.length || 0), 0);
+  $("#tab-organico").innerHTML = `
+    <div class="notice">${PAUTA_NOTE}</div>
+    ${totalPosts ? `<div class="filters" role="group" aria-label="Filtros de publicaciones">
+      <label class="muted" style="font-size:.85rem">Plataforma <select id="orgPlat" style="width:auto"><option value="all">Todas</option><option value="instagram">Instagram</option><option value="linkedin" disabled>LinkedIn (próximamente)</option></select></label>
+      <label class="muted" style="font-size:.85rem">Tipo <select id="orgType" style="width:auto"><option value="organico">Orgánico</option><option value="pauta">Con pauta</option><option value="posible">Posible pauta</option><option value="all">Todos los tipos</option></select></label>
+      ${accFilterChips(accs, ORG_FILTER.acc, "oa", a => a.posts?.length || 0)}
+      <label class="muted" style="font-size:.85rem;margin-left:auto">Ordenar <select id="orgSort" style="width:auto"><option value="eng">Más engagement</option><option value="recent">Más recientes</option></select></label>
+    </div>
+    <p class="muted" style="font-size:.85rem">Mostrando ${pluralize(all.length, "publicación", "publicaciones")}.</p>
+    <div class="posts-grid">${all.map(x => postCard(x.p, x.a, true)).join("") || '<p class="muted">No hay publicaciones con estos filtros.</p>'}</div>` : `<p class="muted">No hay publicaciones para mostrar.</p>`}`;
+  if (!totalPosts) return;
+  $("#orgPlat").value = ORG_FILTER.plat; $("#orgType").value = ORG_FILTER.type; $("#orgSort").value = ORG_FILTER.sort;
+  $("#orgPlat").addEventListener("change", e => { ORG_FILTER.plat = e.target.value; renderOrganico(CURRENT); });
+  $("#orgType").addEventListener("change", e => { ORG_FILTER.type = e.target.value; renderOrganico(CURRENT); });
+  $("#orgSort").addEventListener("change", e => { ORG_FILTER.sort = e.target.value; renderOrganico(CURRENT); });
+  $$("#tab-organico [data-oa]").forEach(b => b.addEventListener("click", () => { const i = Number(b.dataset.oa); ORG_FILTER.acc.has(i) ? ORG_FILTER.acc.delete(i) : ORG_FILTER.acc.add(i); renderOrganico(CURRENT); }));
+}
+/* ---------- Pestaña Pauta ---------- */
+let ADS_FILTER = { plat: "all", acc: null, kind: "all", sort: "days" };
 function renderAnuncios(r) {
   const accs = r.accounts;
-  const strip = accs.map((a, i) => `<div class="card" style="${accStyle(a)}"><b>${esc(a.name)}</b><br><small>${esc(adsCountText(a))}</small>${pagesHTML(a) ? `<br><small>Página${pageList(a).length > 1 ? "s" : ""}: ${pagesHTML(a)}</small>` : ""}</div>`).join("");
+  const strip = accs.map(a => `<div class="card" style="${accStyle(a)}"><b>${esc(a.name)}</b><br><small>${platChip("meta")} ${esc(adsCountText(a))}</small>${a.status.ads === "ok" ? `<br><small>${esc(sustainedText(a))}</small>` : ""}${pagesHTML(a) ? `<br><small>Página${pageList(a).length > 1 ? "s" : ""}: ${pagesHTML(a)}</small>` : ""}</div>`).join("");
   if (!ADS_FILTER.acc) ADS_FILTER.acc = new Set(accs.map((a, i) => i));
+  const byPlat = k => accs.reduce((s, a) => s + (a.M.adsByDays || []).filter(ad => (ad.platform || "meta") === k).length, 0);
+  const counts = { all: accs.reduce((s, a) => s + (a.M.adsUnique || 0), 0), meta: byPlat("meta"), google: byPlat("google"), linkedin: byPlat("linkedin") };
   let all = [];
-  accs.forEach((a, i) => { if (ADS_FILTER.acc.has(i)) for (const ad of (a.M.adsByDays || [])) all.push({ ad, a }); });
-  if (ADS_FILTER.proven) all = all.filter(x => x.ad.proven);
+  accs.forEach((a, i) => { if (ADS_FILTER.acc.has(i)) for (const ad of (a.M.adsByDays || [])) if (ADS_FILTER.plat === "all" || (ad.platform || "meta") === ADS_FILTER.plat) all.push({ ad, a }); });
+  if (ADS_FILTER.kind === "sustained") all = all.filter(x => x.ad.sustained);
+  if (ADS_FILTER.kind === "promoted") all = all.filter(x => x.ad.promotedPost);
   all.sort(ADS_FILTER.sort === "versions" ? (x, y) => y.ad.versions - x.ad.versions || (y.ad.days ?? 0) - (x.ad.days ?? 0) : (x, y) => (y.ad.days ?? -1) - (x.ad.days ?? -1));
-  const totalAds = accs.reduce((s, a) => s + (a.M.adsUnique || 0), 0);
+  const subtab = (k, l) => `<button type="button" role="tab" class="subtab" data-ap="${k}" aria-selected="${ADS_FILTER.plat === k}">${k === "all" ? l : platChip(k)} <small>(${counts[k] || (NO_SOURCE[k] ? "—" : 0)})</small></button>`;
+  const emptyPlat = NO_SOURCE[ADS_FILTER.plat];
   $("#tab-anuncios").innerHTML = `
-    <div class="notice"><b>“Probado” es una señal, no un resultado.</b> La Biblioteca de Anuncios no muestra gasto ni resultados. Marcamos así a los anuncios que están en el 25% con más días activos de su propia cuenta <b>y</b> tienen más de una versión. Los anuncios con varias versiones se cuentan una sola vez. Los porcentajes y conteos son sobre la muestra analizada.</div>
+    <div class="notice"><b>Anuncios que se sostienen.</b> ${SUSTAIN_EXPLAIN} <small>Criterio: estar en el 25% con más días activos de su propia cuenta y tener más de una versión. Los anuncios con varias versiones se cuentan una sola vez. Los conteos y porcentajes son sobre la muestra analizada.</small></div>
     <div class="acc-strip">${strip}</div>
-    ${totalAds ? `<div class="filters" role="group" aria-label="Filtros de anuncios">
-      ${accs.map((a, i) => a.M.adsUnique ? `<button type="button" class="fbtn" style="${accStyle(a)}" data-fa="${i}" aria-pressed="${ADS_FILTER.acc.has(i)}"><span class="dot"></span>${esc(a.name)} (${a.M.adsUnique})</button>` : "").join("")}
-      <button type="button" class="fbtn" data-fp aria-pressed="${ADS_FILTER.proven}">Solo “Probado”</button>
-      <label class="muted" style="font-size:.85rem;margin-left:auto">Ordenar <select id="adsSort" style="width:auto"><option value="days" ${ADS_FILTER.sort === "days" ? "selected" : ""}>Más días activo</option><option value="versions" ${ADS_FILTER.sort === "versions" ? "selected" : ""}>Más versiones</option></select></label>
+    <div class="subtabs" role="tablist" aria-label="Plataforma">${subtab("all", "Todas")}${subtab("meta")}${subtab("google")}${subtab("linkedin")}</div>
+    ${emptyPlat ? `<div class="card" style="text-align:center;padding:32px"><p>${emptyPlat}</p><p class="muted" style="font-size:.85rem">Cuando se conecte, los anuncios de esta plataforma van a aparecer acá con las mismas etiquetas y filtros.</p></div>` : counts.all ? `
+    <div class="filters" role="group" aria-label="Filtros de anuncios">
+      ${accFilterChips(accs, ADS_FILTER.acc, "fa", a => a.M.adsUnique || 0)}
+      <label class="muted" style="font-size:.85rem">Mostrar <select id="adsKind" style="width:auto"><option value="all">Todos los anuncios</option><option value="sustained">Solo los que se sostienen</option><option value="promoted">Solo los que promocionan un post orgánico</option></select></label>
+      <label class="muted" style="font-size:.85rem;margin-left:auto">Ordenar <select id="adsSort" style="width:auto"><option value="days">Más tiempo activo</option><option value="versions">Más versiones</option></select></label>
     </div>
     <p class="muted" style="font-size:.85rem">Mostrando ${pluralize(all.length, "anuncio")}.</p>
-    <div class="ads-grid">${all.map(x => adCard(x.ad, x.a)).join("")}</div>` : `<p class="muted">No hay anuncios para mostrar.</p>`}`;
+    <div class="ads-grid">${all.map(x => adCard(x.ad, x.a)).join("") || '<p class="muted">No hay anuncios con estos filtros.</p>'}</div>` : `<p class="muted">No hay anuncios para mostrar.</p>`}`;
+  $$("#tab-anuncios [data-ap]").forEach(b => b.addEventListener("click", () => { ADS_FILTER.plat = b.dataset.ap; renderAnuncios(CURRENT); }));
   $$("#tab-anuncios [data-fa]").forEach(b => b.addEventListener("click", () => { const i = Number(b.dataset.fa); ADS_FILTER.acc.has(i) ? ADS_FILTER.acc.delete(i) : ADS_FILTER.acc.add(i); renderAnuncios(CURRENT); }));
-  $("#tab-anuncios [data-fp]")?.addEventListener("click", () => { ADS_FILTER.proven = !ADS_FILTER.proven; renderAnuncios(CURRENT); });
-  $("#adsSort")?.addEventListener("change", e => { ADS_FILTER.sort = e.target.value; renderAnuncios(CURRENT); });
+  if ($("#adsKind")) { $("#adsKind").value = ADS_FILTER.kind; $("#adsKind").addEventListener("change", e => { ADS_FILTER.kind = e.target.value; renderAnuncios(CURRENT); }); }
+  if ($("#adsSort")) { $("#adsSort").value = ADS_FILTER.sort; $("#adsSort").addEventListener("change", e => { ADS_FILTER.sort = e.target.value; renderAnuncios(CURRENT); }); }
 }
 function citeHTML(text, r) {
   return esc(text).replace(/\[((?:[PA]\d\.\d+)(?:\s*[,;y]\s*[PA]\d\.\d+)*)\]/g, (m, inner) =>
@@ -1755,51 +2339,88 @@ function citeHTML(text, r) {
       return c ? `<a class="cite" href="${esc(c.url || "#")}" target="_blank" rel="noopener" title="${esc(c.label)}">${code}</a>` : `<span class="cite">${code}</span>`;
     }).join(" "));
 }
-const INSIGHT_SECTIONS = [
-  ["contenidoQueFunciona", "1. Qué contenido funciona", "Posts por encima del promedio de su cuenta: tema, formato y gancho."],
-  ["angulosYOfertas", "2. Ángulos y ofertas en anuncios", "Promesa, becas o descuentos, fechas de inicio, CTA y destino. Cuáles corren hace más tiempo o en varias versiones."],
-  ["huecos", "3. Huecos", "Temas, formatos o ángulos que nadie está cubriendo."],
-  ["preguntasYObjeciones", "4. Preguntas y objeciones en los comentarios", "Lo que la audiencia pregunta o duda."]
-];
+// Estado de una lista. Los análisis guardados antes de este cambio no tienen insightStatus: si traen puntos, están listos.
+function insightState(r, k) {
+  if (r.insightStatus?.[k]) return r.insightStatus[k];
+  return hasContent(r.insights?.[k]) ? { status: "ok" } : { status: "empty", error: r.insightsError || null };
+}
+function planHTML(items, r) {
+  return `<div class="plan-grid">${items.map((p, i) => `<div class="card plan-card"><h3 style="color:var(--gaia-tinta)">${i + 1}. ${esc(p.titulo || "Pieza")}</h3><dl>
+    ${p.gancho ? `<div><dt>Gancho</dt><dd>${citeHTML(p.gancho, r)}</dd></div>` : ""}
+    ${p.formato ? `<div><dt>Formato</dt><dd>${esc(p.formato)}</dd></div>` : ""}
+    ${p.cta ? `<div><dt>CTA</dt><dd>${esc(p.cta)}</dd></div>` : ""}
+    ${p.porque ? `<div><dt>Por qué</dt><dd>${citeHTML(p.porque, r)}</dd></div>` : ""}</dl></div>`).join("")}</div>`;
+}
+const PRIO_CLS = { Alta: "b-coral", Media: "b-lav", Baja: "chip-w" };
+function stepsHTML(items, r) {
+  return `<div class="table-wrap"><table class="cmp"><thead><tr><th scope="col">Acción</th><th scope="col">Área</th><th scope="col">Prioridad</th><th scope="col">Evidencia</th></tr></thead>
+    <tbody>${items.map(x => `<tr><td>${citeHTML(x.accion, r)}</td><td>${esc(x.area)}</td><td><span class="badge ${PRIO_CLS[x.prioridad] || "b-lav"}">${esc(x.prioridad)}</span></td><td>${citeHTML(x.evidencia, r)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function insightBody(r, k) {
+  const def = INSIGHT_DEFS[k], v = r.insights?.[k];
+  if (def.kind === "summary") return `<div class="cols-2" style="margin-top:0">
+      <div><h4>Hallazgos</h4><ol>${(v.hallazgos || []).map(x => `<li>${citeHTML(x, r)}</li>`).join("")}</ol></div>
+      <div><h4>Acciones recomendadas</h4><ol>${(v.acciones || []).map(x => `<li>${citeHTML(x, r)}</li>`).join("")}</ol></div></div>`;
+  if (def.kind === "plan") return planHTML(v, r);
+  if (def.kind === "table") return stepsHTML(v, r);
+  if (def.kind === "classify") {
+    const tot = Object.fromEntries(ANGLES.map(x => [x.k, 0])); for (const c of Object.values(v)) if (tot[c] != null) tot[c]++;
+    return `<p style="font-size:.9rem">${pluralize(Object.keys(v).length, "pieza clasificada", "piezas clasificadas")} por Claude. Los gráficos de ángulos del Resumen ya usan esta clasificación.</p>
+      <div class="chips">${ANGLES.filter(x => tot[x.k]).map(x => `<span class="chip">${esc(x.name)} <small>×${tot[x.k]}</small></span>`).join("")}</div>`;
+  }
+  return `<ol>${v.map(x => `<li>${citeHTML(x, r)}</li>`).join("")}</ol>`;
+}
 function renderInsights(r) {
   const el = $("#tab-insights");
-  if (!r.insights) {
-    el.innerHTML = `<div class="notice warn">${esc(r.insightsError || "Todavía no hay insights para este análisis.")}</div>
-      <button class="btn btn-primary" type="button" id="btnRetryIns">Generar insights</button>`;
-    $("#btnRetryIns").addEventListener("click", retryInsights);
-    return;
-  }
-  const I = r.insights;
-  el.innerHTML = `<p class="muted">Generado por Claude a partir de los datos extraídos. Cada punto cita el post (P) o anuncio (A) del que sale: tocá el código para abrirlo.</p>
-    ${INSIGHT_SECTIONS.map(([k, t, d]) => `<section class="ins-section card"><h2>${t}</h2><p class="muted" style="font-size:.85rem">${d}</p>
-      ${I[k].length ? `<ol>${I[k].map(x => `<li>${citeHTML(x, r)}</li>`).join("")}</ol>` : '<p class="muted">Sin puntos.</p>'}</section>`).join("")}
-    <section class="ins-section"><h2>5. Qué hacer esta semana</h2>
-      <div class="plan-grid">${I.planSemana.map((p, i) => `<div class="card plan-card"><h3 style="color:var(--gaia-tinta)">${i + 1}. ${esc(p.titulo || "Pieza")}</h3><dl>
-        ${p.gancho ? `<div><dt>Gancho</dt><dd>${citeHTML(p.gancho, r)}</dd></div>` : ""}
-        ${p.formato ? `<div><dt>Formato</dt><dd>${esc(p.formato)}</dd></div>` : ""}
-        ${p.cta ? `<div><dt>CTA</dt><dd>${esc(p.cta)}</dd></div>` : ""}
-        ${p.porque ? `<div><dt>Por qué</dt><dd>${citeHTML(p.porque, r)}</dd></div>` : ""}</dl></div>`).join("") || '<p class="muted">Sin piezas.</p>'}</div></section>
-    <button class="btn btn-ghost btn-sm" type="button" id="btnRetryIns">Volver a generar insights</button>`;
-  $("#btnRetryIns").addEventListener("click", retryInsights);
+  const states = INSIGHT_KEYS.map(k => insightState(r, k).status);
+  const busy = states.includes("loading");
+  const pill = s => ({ loading: '<span class="badge b-lav">Cargando…</span>', ok: '<span class="badge b-azul">Listo</span>', error: '<span class="badge b-coral">Error</span>', empty: '<span class="badge b-lav">Sin generar</span>' }[s]);
+  const body = (k, st) => {
+    const def = INSIGHT_DEFS[k], v = r.insights?.[k];
+    if (st.status === "loading") return `<p class="muted" role="status">Generando… suele tardar entre 15 y 40 segundos.</p>`;
+    if (st.status === "error" || st.status === "empty") return `${st.error ? `<div class="err-msg" style="margin:0 0 10px">${esc(st.error)}</div>` : `<p class="muted">Todavía no se generó.${def.kind === "classify" ? " Mientras tanto, los gráficos usan una clasificación automática por palabras clave." : ""}</p>`}
+      <button class="btn btn-ghost btn-sm" type="button" data-retry="${k}" ${busy ? "disabled" : ""}>${st.status === "empty" ? "Generar" : "Reintentar"}</button>`;
+    if (!hasContent(v)) return def.kind === "classify" && r.demo
+      ? `<p class="muted">En el ejemplo se usa la clasificación automática por palabras clave.</p>`
+      : `<p class="muted">Claude no devolvió puntos.</p><button class="btn btn-ghost btn-sm" type="button" data-retry="${k}" ${busy ? "disabled" : ""}>Reintentar</button>`;
+    return insightBody(r, k);
+  };
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <p class="muted" style="margin:0">Generado por Claude a partir de los datos extraídos. Cada punto cita el post (P) o anuncio (A) del que sale: tocá el código para abrirlo. Reintentar no vuelve a scrapear.</p>
+      <button class="btn btn-primary btn-sm" type="button" id="btnRetryAll" ${busy ? "disabled" : ""}>${busy ? "Generando…" : "Reintentar todo"}</button>
+    </div>
+    ${INSIGHT_KEYS.map(k => {
+      const def = INSIGHT_DEFS[k]; const st = insightState(r, k);
+      return `<section class="ins-section ${def.kind === "plan" ? "" : "card"}" aria-busy="${st.status === "loading"}">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${def.title}</h2>${pill(st.status)}
+          ${st.status === "ok" ? `<button class="btn btn-ghost btn-sm" type="button" data-retry="${k}" style="margin-left:auto" ${busy ? "disabled" : ""}>Reintentar</button>` : ""}</div>
+        <p class="muted" style="font-size:.85rem;margin-top:6px">${def.desc}</p>${body(k, st)}</section>`;
+    }).join("")}`;
+  $$("#tab-insights [data-retry]").forEach(b => b.addEventListener("click", () => retryInsights([b.dataset.retry])));
+  $("#btnRetryAll").addEventListener("click", () => retryInsights(INSIGHT_KEYS));
 }
-async function retryInsights() {
+async function retryInsights(keys) {
   const r = CURRENT; if (!r) return;
-  if (!getKeys().anthropic) { openSettings(); return; }
-  const btn = $("#btnRetryIns"); btn.disabled = true; btn.textContent = "Generando… (puede tardar 1 min)";
-  try { r.insights = await generateInsights(r); r.insightsError = null; updateHistory(r); }
-  catch (e) { r.insightsError = e.message; toast(e.message, 6000); }
+  if (!getKeys().anthropic) { toast("Cargá tu API key de Anthropic para generar los insights."); openSettings(); return; }
+  try { await generateInsights(r, keys); }
+  catch (e) { if (!e.cancel) toast(e.message, 6000); }
   renderInsights(r);
 }
 function insightsText(r) {
-  const I = r.insights; if (!I) return "";
+  const I = r.insights; if (!I || !INSIGHT_KEYS.some(k => hasContent(I[k]))) return "";
   const lines = [`Insights · ${r.client || "Análisis de competencia"} · ${fmtDate(r.createdAt)}`, ""];
-  for (const [k, t] of INSIGHT_SECTIONS) { lines.push(t); I[k].forEach(x => lines.push("- " + x)); lines.push(""); }
-  lines.push("5. Qué hacer esta semana");
-  I.planSemana.forEach((p, i) => { lines.push(`${i + 1}. ${p.titulo || ""}`); if (p.gancho) lines.push(`   Gancho: ${p.gancho}`); if (p.formato) lines.push(`   Formato: ${p.formato}`); if (p.cta) lines.push(`   CTA: ${p.cta}`); if (p.porque) lines.push(`   Por qué: ${p.porque}`); });
+  if (hasContent(I.resumen1min)) {
+    lines.push("Resumen en 1 minuto", "Hallazgos:"); (I.resumen1min.hallazgos || []).forEach((x, i) => lines.push(`${i + 1}. ${x}`));
+    lines.push("Acciones:"); (I.resumen1min.acciones || []).forEach((x, i) => lines.push(`${i + 1}. ${x}`)); lines.push("");
+  }
+  for (const [k, t] of INSIGHT_SECTIONS) { lines.push(t); (I[k] || []).forEach(x => lines.push("- " + x)); if (!(I[k] || []).length) lines.push("- (sin puntos generados)"); lines.push(""); }
+  lines.push(INSIGHT_DEFS.planSemana.title);
+  (I.planSemana || []).forEach((p, i) => { lines.push(`${i + 1}. ${p.titulo || ""}`); if (p.gancho) lines.push(`   Gancho: ${p.gancho}`); if (p.formato) lines.push(`   Formato: ${p.formato}`); if (p.cta) lines.push(`   CTA: ${p.cta}`); if (p.porque) lines.push(`   Por qué: ${p.porque}`); });
+  if ((I.proximosPasos || []).length) { lines.push("", "Próximos pasos"); I.proximosPasos.forEach(x => lines.push(`- [${x.prioridad} · ${x.area}] ${x.accion} — Evidencia: ${x.evidencia}`)); }
   lines.push("", "Códigos: P = post de Instagram, A = anuncio. " + Object.entries(r.codeMap).filter(([c]) => (JSON.stringify(I)).includes(c)).map(([c, v]) => `${c}: ${v.url}`).join(" · "));
   return lines.join("\n");
 }
-
 /* =====================================================================
    PDF
    ===================================================================== */
@@ -1807,155 +2428,306 @@ function pdfClean(s) {
   return String(s ?? "")
     .replace(/[‘’‚′]/g, "'").replace(/[“”„″]/g, '"')
     .replace(/[–—−]/g, "-").replace(/…/g, "...").replace(/[   ]/g, " ")
-    .replace(/[•·]/g, "-").replace(/×/g, "x")
+    .replace(/[•·]/g, "-").replace(/×/g, "x").replace(/ⓘ/g, "")
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, "")
     .replace(/[^\x09\x0A\x0D\x20-\x7E¡-ÿ]/g, "")
     .replace(/[ \t]{2,}/g, " ").trim();
 }
-function downloadPDF() {
+// Miniatura como JPEG (vía proxy, con CORS). Si falla o tarda, el PDF sigue sin imagen.
+async function imgToDataURL(src, timeout = 7000) {
+  if (!src) return null;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeout);
+    const res = await fetch(proxyImg(src) + "&w=360&h=360&fit=cover&output=jpg&q=80", { signal: ctl.signal });
+    clearTimeout(t);
+    if (!res.ok) return null;
+    const blob = await res.blob(); if (!/^image\//.test(blob.type)) return null;
+    return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(blob); });
+  } catch { return null; }
+}
+const GLOSSARY = [
+  ["Engagement", "Interacciones (likes + comentarios) dividido por la cantidad de seguidores. Mide cuánto reacciona la audiencia a cada publicación."],
+  ["Engagement orgánico", "El engagement calculado solo con las publicaciones sin pauta detectada. Es el más justo para comparar contenido."],
+  ["Anuncio que se sostiene", SUSTAIN_EXPLAIN + " Técnicamente: está en el 25% con más días activos de su cuenta y tiene más de una versión."],
+  ["Destino", "La página a la que lleva un anuncio cuando alguien hace clic: la landing de un programa, la web, WhatsApp o un formulario de Meta."],
+  ["Ángulo", "El argumento principal de una pieza: salida laboral, prestigio, testimonio, precio o beca, urgencia, contenido educativo o comunidad."],
+  ["Gancho", "La primera frase o idea de la pieza: la que hace que alguien se detenga a mirar."],
+  ["Orgánico", "Contenido que llega sin pagar: lo ven los seguidores y quien lo encuentra."],
+  ["Pauta", "Contenido que se paga para mostrarlo a más gente: anuncios o publicaciones promocionadas."]
+];
+async function downloadPDF() {
   const r = CURRENT; if (!r) return;
   const lib = window.jspdf;
   if (!lib?.jsPDF) { toast("No se pudo cargar el generador de PDF. Revisá la conexión a internet y recargá la página.", 6000); return; }
+  const btn = $("#btnPdf"); const old = btn.textContent; btn.disabled = true; btn.textContent = "Armando el PDF…";
+  try { await buildPDF(r, lib); }
+  catch (e) { console.error(e); toast("No se pudo generar el PDF: " + e.message, 6000); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+async function buildPDF(r, lib) {
+  // Miniaturas de "Lo que mejor le funciona" (solo si se pueden incrustar).
+  const thumbs = {};
+  await Promise.all(r.accounts.flatMap(a => [a.M.bestOrganic, a.M.bestAd].filter(x => x?.image).map(async x => { thumbs[x.code] = await imgToDataURL(x.image); })));
   const doc = new lib.jsPDF({ unit: "mm", format: "a4" });
-  const W = 210, H = 297, M = 16, CW = W - 2 * M;
-  const C = { violeta: [91, 75, 219], tinta: [15, 30, 58], azul: [20, 163, 246], coral: [255, 122, 89], lav: [236, 234, 253], sec: [87, 98, 117], borde: [218, 214, 247] };
+  const W = 210, H = 297, M = 18, CW = W - 2 * M, BOTTOM = H - 16;
+  const C = { violeta: [91, 75, 219], tinta: [15, 30, 58], azul: [20, 163, 246], coral: [255, 122, 89], lav: [236, 234, 253], sec: [87, 98, 117], borde: [218, 214, 247], verde: [221, 243, 228], coralSoft: [255, 226, 217] };
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const soft = (rgb, k = 0.5) => rgb.map(c => Math.round(c + (255 - c) * k));
+  const accRgb = a => hexRgb(SLOTS[a.slotIndex].hex);
   let y = M;
-  const ensure = h => { if (y + h > H - M - 6) { doc.addPage(); y = M; } };
+  const newPage = () => { doc.addPage(); y = M; };
+  const ensure = h => { if (y + h > BOTTOM) newPage(); };
   const setF = (style, size, color) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color); };
-  const h1 = t => { ensure(16); setF("bold", 18, C.violeta); doc.text(pdfClean(t), M, y + 6); y += 12; };
-  const h2 = (t, dotColor) => { ensure(14); setF("bold", 13, C.violeta); let x = M; if (dotColor) { doc.setFillColor(...dotColor); doc.circle(M + 1.8, y + 3.3, 1.8, "F"); x = M + 6; } doc.text(pdfClean(t), x, y + 5); y += 9; };
-  const h3 = t => { ensure(10); setF("bold", 10.5, C.tinta); doc.text(pdfClean(t), M, y + 4); y += 6.5; };
+  const LH = 5.6;
+  const h1 = t => { ensure(18); setF("bold", 20, C.violeta); doc.splitTextToSize(pdfClean(t), CW).forEach(l => { doc.text(l, M, y + 7); y += 8.5; }); y += 3; };
+  const h2 = (t, dot) => { ensure(16); setF("bold", 14.5, C.violeta); let x = M; if (dot) { doc.setFillColor(...dot); doc.circle(M + 2, y + 3.6, 2, "F"); x = M + 7; } doc.text(pdfClean(t), x, y + 5.5); y += 10; };
+  const h3 = t => { ensure(12); setF("bold", 12, C.tinta); doc.text(pdfClean(t), M, y + 4.5); y += 7.5; };
   const para = (t, o = {}) => {
-    setF(o.bold ? "bold" : "normal", o.size || 9.5, o.color || C.tinta);
-    const ind = o.indent || 0;
-    const lines = doc.splitTextToSize(pdfClean(t), CW - ind);
-    for (const ln of lines) { ensure(5); doc.text(ln, M + ind, y + 3.8); y += 4.5; }
-    y += o.after ?? 1.2;
+    setF(o.bold ? "bold" : "normal", o.size || 11, o.color || C.tinta);
+    const ind = o.indent || 0, lh = (o.size || 11) * 0.5;
+    for (const ln of doc.splitTextToSize(pdfClean(t), CW - ind)) { ensure(lh + 1); doc.text(ln, M + ind, y + lh * 0.75); y += lh; }
+    y += o.after ?? 2;
+  };
+  // Frase de conclusión con barra violeta a la izquierda.
+  const lead = t => {
+    setF("bold", 12.5, C.tinta);
+    const lines = doc.splitTextToSize(pdfClean(t), CW - 7); const h = lines.length * 6.2 + 3;
+    ensure(h + 4); doc.setFillColor(...C.violeta); doc.rect(M, y, 1.6, h, "F");
+    lines.forEach((l, i) => doc.text(l, M + 5, y + 5 + i * 6.2)); y += h + 5;
   };
   const bullet = (t, o = {}) => {
-    setF("normal", o.size || 9.5, C.tinta);
-    const lines = doc.splitTextToSize(pdfClean(t), CW - 5);
-    lines.forEach((ln, i) => { ensure(5); if (i === 0) { doc.setFillColor(...(o.dot || C.violeta)); doc.circle(M + 1.2, y + 2.6, 0.8, "F"); } doc.text(ln, M + 4.5, y + 3.8); y += 4.5; });
-    y += 1.2;
+    setF("normal", o.size || 11, C.tinta);
+    const lines = doc.splitTextToSize(pdfClean(t), CW - 6);
+    lines.forEach((ln, i) => { ensure(LH + 1); if (i === 0) { doc.setFillColor(...(o.dot || C.violeta)); doc.circle(M + 1.4, y + 2.9, 1, "F"); } doc.text(ln, M + 6, y + 4.2); y += LH; });
+    y += 1.8;
   };
-  const table = (head, rows, widths) => {
-    const pad = 2, lh = 4;
+  const numbered = (items, color = C.violeta) => items.forEach((t, i) => {
+    setF("normal", 11.5, C.tinta);
+    const lines = doc.splitTextToSize(pdfClean(t), CW - 12); ensure(lines.length * 6 + 4);
+    doc.setFillColor(...color); doc.circle(M + 3.5, y + 3.3, 3.5, "F"); setF("bold", 10, color === C.violeta ? [255, 255, 255] : C.tinta); doc.text(String(i + 1), M + 3.5, y + 4.6, { align: "center" });
+    setF("normal", 11.5, C.tinta); lines.forEach((l, j) => doc.text(l, M + 11, y + 4.6 + j * 6)); y += lines.length * 6 + 4;
+  });
+  // Tabla: celdas como texto o {t, sub, fill}. Encabezado azul con texto tinta.
+  const table = (head, rows, widths, o = {}) => {
+    const pad = 2.2, fs = o.size || 9.5, lh = fs * 0.46;
+    const cell = c => typeof c === "object" && c !== null ? c : { t: c };
     const drawHead = () => {
-      setF("bold", 8.5, C.tinta);
+      setF("bold", fs, C.tinta);
       const hl = head.map((h, i) => doc.splitTextToSize(pdfClean(h), widths[i] - 2 * pad));
-      const hh = Math.max(...hl.map(l => l.length)) * lh + 2 * pad;
-      ensure(hh + 8);
+      const hh = Math.max(...hl.map(l => l.length)) * lh + 2 * pad + 1;
+      ensure(hh + 10);
       doc.setFillColor(...C.azul); doc.rect(M, y, CW, hh, "F");
-      let x = M; hl.forEach((l, i) => { doc.text(l, x + pad, y + pad + 3); x += widths[i]; });
+      let x = M; hl.forEach((l, i) => { doc.text(l, x + pad, y + pad + lh * 0.85); x += widths[i]; });
       y += hh;
     };
     drawHead();
     rows.forEach((row, ri) => {
-      setF("normal", 8.5, C.tinta);
-      const cl = row.map((c, i) => doc.splitTextToSize(pdfClean(c), widths[i] - 2 * pad));
-      const rh = Math.max(...cl.map(l => l.length)) * lh + 2 * pad;
-      if (y + rh > H - M - 6) { doc.addPage(); y = M; drawHead(); setF("normal", 8.5, C.tinta); }
+      const cs = row.map(cell);
+      const lines = cs.map((c, i) => { setF(i === 0 ? "bold" : "normal", fs, C.tinta); return doc.splitTextToSize(pdfClean(c.t), widths[i] - 2 * pad); });
+      const subs = cs.map((c, i) => { if (!c.sub) return []; setF("normal", fs - 1.5, C.sec); return doc.splitTextToSize(pdfClean(c.sub), widths[i] - 2 * pad); });
+      const rh = Math.max(...lines.map((l, i) => l.length * lh + subs[i].length * (lh - 0.4))) + 2 * pad + 1;
+      if (y + rh > BOTTOM) { newPage(); drawHead(); }
       if (ri % 2) { doc.setFillColor(...C.lav); doc.rect(M, y, CW, rh, "F"); }
-      let x = M; cl.forEach((l, i) => { doc.setFont("helvetica", i === 0 ? "bold" : "normal"); doc.text(l, x + pad, y + pad + 3); x += widths[i]; });
+      let x = M;
+      cs.forEach((c, i) => {
+        if (c.fill) { doc.setFillColor(...c.fill); doc.rect(x, y, widths[i], rh, "F"); }
+        setF(i === 0 || c.bold ? "bold" : "normal", fs, C.tinta); doc.text(lines[i], x + pad, y + pad + lh * 0.85);
+        if (subs[i].length) { setF("normal", fs - 1.5, C.sec); doc.text(subs[i], x + pad, y + pad + lh * 0.85 + lines[i].length * lh); }
+        x += widths[i];
+      });
       doc.setDrawColor(...C.borde); doc.line(M, y + rh, M + CW, y + rh);
       y += rh;
     });
-    y += 4;
+    y += 5;
   };
+  const accCols = (first) => { const n = r.accounts.length; return [first, ...r.accounts.map(() => (CW - first) / n)]; };
+  const missing = k => { const st = insightState(r, k); return st.status === "error" ? `No se pudo generar con Claude: ${st.error}` : "Todavía no se generó con Claude: tocá “Reintentar todo” en la pestaña Insights y volvé a descargar el PDF."; };
 
-  // Portada
-  doc.setFillColor(...C.violeta); doc.rect(0, 0, W, 6, "F");
-  y = 50;
-  setF("bold", 11, C.sec); doc.text("GAIA LEADS", M, y); y += 14;
-  setF("bold", 26, C.violeta); doc.text(doc.splitTextToSize(pdfClean(`Análisis de competencia — ${fmtDate(r.createdAt)}`), CW), M, y); y += 24;
-  if (r.client) { setF("normal", 14, C.tinta); doc.text(pdfClean(`Cliente: ${r.client}`), M, y); y += 10; }
-  setF("normal", 11, C.sec); doc.text(pdfClean(`Período analizado: últimos ${r.days} días`), M, y); y += 14;
-  setF("bold", 11, C.tinta); doc.text("Cuentas analizadas", M, y); y += 7;
-  r.accounts.forEach(a => { doc.setFillColor(...hexRgb(SLOTS[a.slotIndex].hex)); doc.circle(M + 2, y - 1.3, 2, "F"); setF("normal", 11, C.tinta); doc.text(pdfClean(`${a.name}${a.mine ? " (mi cuenta)" : ""}${a.igUser ? "  ·  @" + a.igUser : ""}`), M + 7, y); y += 7; });
+  /* 1. Portada */
+  doc.setFillColor(...C.violeta); doc.rect(0, 0, W, 7, "F");
+  y = 55;
+  setF("bold", 12, C.sec); doc.text("GAIA LEADS", M, y); y += 16;
+  setF("bold", 28, C.violeta); doc.splitTextToSize(pdfClean(`Análisis de competencia — ${fmtDate(r.createdAt)}`), CW).forEach(l => { doc.text(l, M, y); y += 12; }); y += 10;
+  if (r.client) { setF("normal", 16, C.tinta); doc.text(pdfClean(`Cliente: ${r.client}`), M, y); y += 11; }
+  setF("normal", 12.5, C.sec); doc.text(pdfClean(`Período analizado: últimos ${r.days} días`), M, y); y += 16;
+  setF("bold", 12.5, C.tinta); doc.text("Cuentas analizadas", M, y); y += 8;
+  r.accounts.forEach(a => { doc.setFillColor(...accRgb(a)); doc.circle(M + 2.2, y - 1.5, 2.2, "F"); setF("normal", 12.5, C.tinta); doc.text(pdfClean(`${a.name}${a.mine ? " (nuestra cuenta)" : ""}${a.igUser ? "  ·  @" + a.igUser : ""}`), M + 8, y); y += 8; });
   if (r.demo) { y += 6; para("Datos de ejemplo inventados, solo para demostración.", { color: C.sec }); }
-  setF("normal", 8.5, C.sec);
-  doc.text(doc.splitTextToSize("Fuentes: datos públicos de Instagram y de la Biblioteca de Anuncios de Meta (extraídos con Apify). Insights generados con Claude. La Biblioteca de Anuncios no muestra gasto ni resultados: 'Probado' es una señal, no un resultado.", CW), M, H - 30);
+  setF("normal", 9.5, C.sec);
+  doc.text(doc.splitTextToSize(pdfClean("Fuentes: datos públicos de Instagram y de la Biblioteca de Anuncios de Meta, extraídos con Apify. Análisis con Claude. Google Ads y LinkedIn Ads todavía no se analizan. " + PAUTA_NOTE), CW), M, H - 36);
 
-  // Resumen
-  doc.addPage(); y = M;
-  h1("Resumen ejecutivo");
-  const n = r.accounts.length, first = 46, colW = (CW - first) / n;
-  const tRows = [
+  /* 2. Resumen en 1 minuto + matriz por plataforma */
+  newPage(); h1("Resumen en 1 minuto");
+  const S = r.insights?.resumen1min;
+  if (hasContent(S)) {
+    lead("Lo más importante del análisis, en tres hallazgos y tres acciones.");
+    h3("Hallazgos"); numbered(S.hallazgos || []);
+    h3("Acciones recomendadas"); numbered(S.acciones || [], C.azul);
+  } else {
+    lead(resumenConclusion(r));
+    para(missing("resumen1min"), { color: C.sec, size: 9.5 });
+  }
+  y += 2; h2("Dónde está cada competidor");
+  para("Publicaciones orgánicas y anuncios activos por plataforma. “—” = sin datos.", { size: 9.5, color: C.sec });
+  table(["Competidor", ...MATRIX_COLS.map(([k, l]) => k === "instagram" ? "Instagram · Orgánico" : `${l} · Pauta`)],
+    r.accounts.map(a => [a.name + (a.mine ? " (nosotros)" : ""), ...matrixCells(a).map(c => c.v ? { t: c.v, sub: c.sub } : { t: "—", sub: trunc(c.why || "Sin datos", 70) })]),
+    [44, ...Array(4).fill((CW - 44) / 4)], { size: 9 });
+
+  /* 3. Resumen ejecutivo */
+  newPage(); h1("Resumen ejecutivo"); lead(resumenConclusion(r));
+  const rows = [
     ["Seguidores", a => fmtN(a.M.followers)],
-    ["Posts analizados", a => a.status.ig === "ok" ? fmtN(a.M.postsCount) : a.status.ig === "error" ? "Error: " + trunc(a.igError, 90) : igStatusShort(a)],
-    ["Posts por semana", a => a.status.ig === "ok" ? a.M.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 }) : "-"],
-    ["Engagement promedio", a => fmtPct(a.M.avgEng)],
-    ["Likes promedio (rango)", a => a.M.avgLikes != null ? `${fmtN(a.M.avgLikes)} (${fmtN(a.M.minLikes)}-${fmtN(a.M.maxLikes)})` : (a.M.hiddenLikes ? "Ocultos" : "-")],
-    ["Comentarios promedio", a => a.M.postsCount ? fmtN(a.M.avgComments) : "-"],
-    ["Reproducciones prom. (Reels)", a => fmtN(a.M.avgPlays)],
+    ["Posts por semana", a => a.status.ig === "ok" ? fmtWeek(a.M.postsPerWeek) : "Sin datos"],
+    ["Engagement orgánico", a => fmtPct(a.M.avgEngOrganic)],
+    ["Engagement total", a => fmtPct(a.M.avgEng)],
+    ["% de posts con pauta", a => a.status.ig === "ok" && a.M.postsCount ? fmtShare(a.M.paidShare) : "-"],
     ["Formato más usado", a => a.M.topFormat || "-"],
-    ["Formato con más engagement", a => a.M.bestFormat || "-"],
-    ["Temas principales", a => a.M.topics.slice(0, 3).map(t => t.w).join(", ") || "-"],
-    ["Anuncios activos", a => adsCountText(a, true)],
-    ["Anuncios 'Probado'", a => a.status.ads === "ok" ? fmtN(a.M.adsProven) : "-"],
-    ["Destino principal", a => a.M.destinations[0]?.label || "-"]
+    [{ t: "Temas principales", sub: "Los temas que más repite en sus publicaciones." }, a => a.M.topics.slice(0, 3).map(t => t.w).join(", ") || "-"],
+    ["Anuncios activos (Meta Ads)", a => adsCountText(a, true)],
+    [{ t: "Anuncios que se sostienen", sub: SUSTAIN_EXPLAIN }, a => sustainedText(a)],
+    [{ t: "Destino principal", sub: "A dónde lleva la mayoría de sus anuncios cuando alguien hace clic." }, a => a.status.ads === "ok" ? destSummary(a) : "-"]
   ];
-  table(["Métrica", ...r.accounts.map(a => a.name)], tRows.map(([l, fn]) => [l, ...r.accounts.map(fn)]), [first, ...r.accounts.map(() => colW)]);
-  para("Engagement = (likes + comentarios) / seguidores, promedio por post del período. Los conteos y porcentajes de anuncios son sobre la muestra analizada.", { size: 8, color: C.sec });
+  table(["Métrica", ...r.accounts.map(a => a.name)], rows.map(([l, fn]) => [l, ...r.accounts.map(fn)]), accCols(50));
+  para("Engagement = (likes + comentarios) / seguidores, promedio por post. El orgánico excluye los posts con pauta o posible pauta. " + PAUTA_NOTE, { size: 9, color: C.sec });
 
-  // Por cuenta
-  doc.addPage(); y = M;
-  h1("Análisis por competidor");
+  /* 4. Engagement orgánico vs. total (un gráfico) */
+  const engAccs = r.accounts.filter(a => a.M.avgEng != null);
+  if (engAccs.length) {
+    newPage(); h1("Engagement: orgánico vs. total");
+    const bestOrg = [...engAccs].sort((x, z) => (z.M.avgEngOrganic || 0) - (x.M.avgEngOrganic || 0))[0];
+    lead(`Sin contar la pauta, ${bestOrg.name} es la cuenta que más reacciones logra por publicación (${fmtPct(bestOrg.M.avgEngOrganic)}).`);
+    const max = Math.max(...engAccs.map(a => Math.max(a.M.avgEng || 0, a.M.avgEngOrganic || 0))) || 1;
+    const bw = CW - 62;
+    for (const a of engAccs) {
+      ensure(24); setF("bold", 11, C.tinta); doc.text(pdfClean(a.name), M, y + 5);
+      [[a.M.avgEngOrganic, accRgb(a), "Orgánico"], [a.M.avgEng, soft(accRgb(a), 0.55), "Total"]].forEach(([v, col, lab], i) => {
+        const yy = y + 8 + i * 8; doc.setFillColor(...col); doc.rect(M + 22, yy, Math.max(0.8, (v || 0) / max * bw), 6, "F");
+        setF("normal", 9.5, C.sec); doc.text(lab, M, yy + 4.5); setF("bold", 10, C.tinta); doc.text(fmtPct(v), M + 24 + Math.max(0.8, (v || 0) / max * bw), yy + 4.5);
+      });
+      y += 28;
+    }
+    para("Total = incluye los posts con pauta o posible pauta.", { size: 9, color: C.sec });
+  }
+
+  /* 5. Ángulos que usa cada competidor: un competidor por página */
   for (const a of r.accounts) {
     const Mx = a.M;
-    ensure(30);
-    h2(a.name + (a.mine ? " (mi cuenta)" : ""), hexRgb(SLOTS[a.slotIndex].hex));
-    const sd = sinDatos(a); sd.forEach(t => para(t, { color: C.sec, size: 8.5 }));
-    if (a.status.ig === "ok") {
-      para(`${a.igUser ? "@" + a.igUser + " · " : ""}${fmtN(Mx.followers)} seguidores · ${fmtN(Mx.postsCount)} posts en ${r.days} días (${Mx.postsPerWeek.toLocaleString("es-AR", { maximumFractionDigits: 1 })} por semana) · engagement promedio ${fmtPct(Mx.avgEng)}${Mx.hiddenLikes ? " (oculta likes en algunos posts)" : ""}`);
-      para(`Formatos: ${Object.entries(Mx.formats).filter(([, v]) => v.n).map(([k, v]) => `${k} ${fmtShare(v.share)} (eng. ${fmtPct(v.eng)})`).join(" · ") || "-"}`);
-      if (Mx.topics.length) para(`Temas: ${Mx.topics.slice(0, 8).map(t => t.w).join(", ")}`);
-      if (Mx.hashtags.length) para(`Hashtags: ${Mx.hashtags.slice(0, 6).map(h => "#" + h.h).join(" ")}`);
-      if (Mx.topHours.length) para(`Cuándo publica: ${Mx.topDays.map(d => DAYS_ES_LONG[d.d]).join(", ")}; ${Mx.topHours.map(h => `${h.h}-${h.h + 1} h`).join(", ")}`);
-      if (Mx.postsByEng.length) {
-        h3("Posts con más engagement");
-        Mx.postsByEng.slice(0, 3).forEach(p => bullet(`[${p.code}] ${p.format} · ${fmtPct(p.eng)}${p.mult != null ? ` (${fmtX(p.mult)} el promedio)` : ""} · ${p.likes == null ? "likes ocultos" : fmtN(p.likes) + " likes"} · ${fmtN(p.comments)} comentarios${p.plays != null ? ` · ${fmtN(p.plays)} reproducciones` : ""} · ${fmtDateShort(p.ts)}: ${trunc(p.caption, 160)}`, { dot: hexRgb(SLOTS[a.slotIndex].hex) }));
+    newPage(); h1(`Ángulos que usa ${a.name}`); lead(anglesConclusion(a));
+    const rowsA = ANGLES.filter(x => Mx.anglesOrg[x.k] || Mx.anglesPaid[x.k]);
+    if (rowsA.length) {
+      setF("normal", 9.5, C.sec);
+      doc.setFillColor(...accRgb(a)); doc.rect(M, y, 4, 4, "F"); doc.text("Orgánico (posts sin pauta)", M + 6, y + 3.4);
+      doc.setFillColor(...soft(accRgb(a), 0.55)); doc.rect(M + 60, y, 4, 4, "F"); doc.text("Pauta (anuncios)", M + 66, y + 3.4); y += 9;
+      const max = Math.max(1, ...rowsA.map(x => Math.max(Mx.anglesOrg[x.k], Mx.anglesPaid[x.k]))), bw = CW - 70;
+      for (const x of rowsA) {
+        ensure(15); setF("normal", 10, C.tinta); doc.text(doc.splitTextToSize(pdfClean(x.name), 56), M, y + 4);
+        [[Mx.anglesOrg[x.k], accRgb(a)], [Mx.anglesPaid[x.k], soft(accRgb(a), 0.55)]].forEach(([v, col], i) => {
+          const yy = y + i * 5.6; if (v) { doc.setFillColor(...col); doc.rect(M + 60, yy, v / max * bw, 4.6, "F"); }
+          setF("bold", 9, C.tinta); doc.text(String(v || 0), M + 62 + (v ? v / max * bw : 0), yy + 3.6);
+        });
+        y += 13;
       }
-    }
-    if (a.status.ads === "ok") {
-      h3("Anuncios activos");
-      const pgs = pageList(a).filter(p => p.pageId && p.pageId !== "demo");
-      if (pgs.length) para(`Página${pgs.length > 1 ? "s" : ""} de Facebook: ${pgs.map(p => `${p.name || p.label || "Página"} (ID ${p.pageId}${pgs.length > 1 && p.total != null ? `, ${fmtN(p.total)} activos` : ""})`).join(" · ")}`, { size: 8.5, color: C.sec });
-      para(`${adsCountText(a)}. Con varias versiones: ${Mx.adsMultiVersion} · Probado: ${Mx.adsProven} · Dinámicos: ${Mx.adsDynamic}${Mx.adsDynamic ? ` (prueban ${Mx.dynTexts} textos distintos)` : ""} · Mediana de días activo: ${fmtN(Mx.adsMedianDays)}`);
-      if (Mx.destinations.length) para(`En qué programas invierte: ${Mx.destinations.slice(0, 5).map(d => `${d.label} (${d.n})`).join(" · ")}`);
-      Mx.adsByDays.slice(0, 3).forEach(ad => bullet(`[${ad.code}] ${ad.days != null ? ad.days + " días activo" : ""}${ad.versions > 1 ? ` · ${ad.versions} versiones` : ""}${ad.proven ? " · Probado" : ""} · CTA ${ad.cta || "-"} · ${ad.destType}: ${trunc(ad.texts[0] || ad.titles[0] || "", 170)}`, { dot: hexRgb(SLOTS[a.slotIndex].hex) }));
-    }
-    y += 4;
+      para(r.anglesSource === "claude" ? "Clasificación hecha por Claude." : "Clasificación automática por palabras clave (Claude todavía no clasificó los ángulos).", { size: 8.5, color: C.sec });
+    } else para("Sin posts ni anuncios para clasificar.", { color: C.sec });
+    y += 2; h2("Lo que mejor le funciona");
+    const block = (x, tag, meta) => {
+      ensure(48); const th = thumbs[x.code]; const tx = th ? M + 44 : M;
+      if (th) { try { doc.addImage(th, "JPEG", M, y, 38, 38); } catch { } }
+      setF("bold", 9.5, C.sec); doc.text(pdfClean(tag), tx, y + 4);
+      setF("bold", 11, C.tinta); doc.text(pdfClean(`Ángulo: ${angleName(x.angle)}`), tx, y + 10);
+      setF("normal", 11, C.tinta); const hl = doc.splitTextToSize(pdfClean(`Gancho: "${hookOf(x.caption ?? (x.titles?.[0] || x.texts?.[0] || ""))}"`), CW - (tx - M));
+      hl.slice(0, 4).forEach((l, i) => doc.text(l, tx, y + 16 + i * 5.4));
+      setF("normal", 9, C.sec); doc.text(doc.splitTextToSize(pdfClean(meta), CW - (tx - M)).slice(0, 2), tx, y + 18 + Math.min(4, hl.length) * 5.4);
+      y += Math.max(th ? 42 : 0, 26 + Math.min(4, hl.length) * 5.4);
+    };
+    if (Mx.bestOrganic) block(Mx.bestOrganic, "INSTAGRAM · ORGÁNICO — post con más engagement", `${fmtPct(Mx.bestOrganic.eng)} de engagement (${fmtX(Mx.bestOrganic.mult)} su promedio orgánico) · ${Mx.bestOrganic.code}`);
+    if (Mx.bestAd) block(Mx.bestAd, "META ADS · PAUTA — anuncio que más se sostiene", `Activo hace ${fmtDuration(Mx.bestAd.days)}${Mx.bestAd.versions > 1 ? ` · ${Mx.bestAd.versions} versiones` : ""} · destino ${Mx.bestAd.destType} · ${Mx.bestAd.code}`);
+    if (!Mx.bestOrganic && !Mx.bestAd) para("Sin datos.", { color: C.sec });
   }
 
-  // Insights
-  doc.addPage(); y = M;
-  h1("Insights y recomendaciones");
-  if (!r.insights) para(r.insightsError || "Sin insights generados.", { color: C.sec });
-  else {
-    for (const [k, t] of INSIGHT_SECTIONS) { h2(t); (r.insights[k].length ? r.insights[k] : ["Sin puntos."]).forEach(x => bullet(x)); y += 2; }
-    h2("5. Qué hacer esta semana");
-    r.insights.planSemana.forEach((p, i) => {
-      ensure(20); h3(`${i + 1}. ${p.titulo || "Pieza"}`);
-      if (p.gancho) para(`Gancho: ${p.gancho}`, { indent: 4, after: 0.4 });
-      if (p.formato) para(`Formato: ${p.formato}`, { indent: 4, after: 0.4 });
-      if (p.cta) para(`CTA: ${p.cta}`, { indent: 4, after: 0.4 });
-      if (p.porque) para(`Por qué: ${p.porque}`, { indent: 4, after: 2 });
-    });
-    para("P = post de Instagram, A = anuncio de la Biblioteca de Anuncios. Los códigos coinciden con los del reporte web.", { size: 8, color: C.sec });
+  /* 6. Ellos vs. nosotros */
+  const v = versusData(r);
+  if (v) {
+    newPage(); h1("Ellos vs. nosotros"); lead(versusConclusion(v));
+    const cols = [v.mine, ...v.comps];
+    table(["Indicador", ...cols.map(a => a.name + (a.mine ? " (nosotros)" : ""))],
+      v.rows.map(row => [row.label, ...cols.map((a, i) => {
+        const t = row.num ? (row.num(a) == null ? "-" : row.fmt(row.num(a))) : row.txt(a);
+        const mk = i === 0 ? "" : (row.marks?.[i - 1] || "");
+        return { t, fill: mk === "better" ? C.verde : mk === "behind" ? C.coralSoft : null, sub: mk === "better" ? "les ganamos" : mk === "behind" ? "nos ganan" : "" };
+      })]), [46, ...cols.map(() => (CW - 46) / cols.length)], { size: 9 });
+    para("Verde: hacemos mejor que ese competidor. Coral: estamos por detrás.", { size: 9, color: C.sec });
+    h3("Ángulos que ellos usan y nosotros no");
+    if (v.theyNotUs.length) v.theyNotUs.forEach(x => bullet(`${x.angle.name} (lo usa ${x.who.join(", ")})`)); else para("Ninguno: usamos todos los ángulos que usan ellos.", { color: C.sec });
+    h3("Ángulos que nadie usa (oportunidades)");
+    if (v.nobody.length) v.nobody.forEach(x => bullet(x.name, { dot: C.azul })); else para("Todos los ángulos están cubiertos por alguna cuenta.", { color: C.sec });
   }
+
+  /* 7. Por competidor: una sección por plataforma */
+  for (const a of r.accounts) {
+    const Mx = a.M;
+    newPage(); h1(a.name + (a.mine ? " (nuestra cuenta)" : "")); lead(accountConclusion(a));
+    h2("Instagram · Orgánico", accRgb(a));
+    if (a.status.ig === "ok") {
+      bullet(`${a.igUser ? "@" + a.igUser + " · " : ""}${fmtN(Mx.followers)} seguidores · ${fmtN(Mx.postsCount)} posts en ${r.days} días (${fmtWeek(Mx.postsPerWeek)} por semana)`);
+      bullet(`Engagement orgánico ${fmtPct(Mx.avgEngOrganic)} · total ${fmtPct(Mx.avgEng)} · ${fmtShare(Mx.paidShare)} de los posts con pauta (${Mx.paidPosts} confirmados, ${Mx.possiblePosts} posibles)`);
+      bullet(`Formatos: ${Object.entries(Mx.formats).filter(([, x]) => x.n).map(([k, x]) => `${k} ${fmtShare(x.share)}`).join(" · ") || "-"}`);
+      if (Mx.topics.length) bullet(`Temas: ${Mx.topics.slice(0, 6).map(t => t.w).join(", ")}`);
+      if (Mx.topHours.length) bullet(`Cuándo publica: ${Mx.topDays.map(d => DAYS_ES_LONG[d.d]).join(", ")}; ${Mx.topHours.map(h => `${h.h}-${h.h + 1} h`).join(", ")}`);
+      const orgTop = Mx.postsByEng.filter(p => p.paid === "organico").slice(0, 3);
+      if (orgTop.length) { h3("Posts orgánicos con más engagement"); orgTop.forEach(p => bullet(`[Instagram · Orgánico] ${p.code} · ${p.format} · ${fmtPct(p.eng)} (${fmtX(p.mult)} su promedio orgánico): ${hookOf(p.caption)}`, { dot: accRgb(a) })); }
+      const paidP = Mx.postsByEng.filter(p => p.paid !== "organico").slice(0, 3);
+      if (paidP.length) { h3("Posts con pauta"); paidP.forEach(p => bullet(`[Instagram · ${typeText(p.paid)}] ${p.code} · ${fmtPct(p.eng)}${p.adCode ? ` · anuncio ${p.adCode}` : ""}: ${hookOf(p.caption)}`, { dot: C.coral })); }
+    } else para(a.status.ig === "error" ? `Sin datos: ${a.igError}` : "Sin datos (no se cargó Instagram).", { color: C.sec });
+    h2("Meta Ads · Pauta", accRgb(a));
+    if (a.status.ads === "ok") {
+      bullet(`${adsCountText(a)}.`);
+      bullet(`${sustainedText(a)} · con varias versiones: ${Mx.adsMultiVersion} · dinámicos: ${Mx.adsDynamic}${Mx.adsDynamic ? ` (prueban ${Mx.dynTexts} textos)` : ""}`);
+      if (Mx.destinations.length) bullet(`Destino principal: ${destSummary(a)}. En qué programas invierte: ${Mx.destinations.slice(0, 4).map(d => `${d.label} (${d.n})`).join(" · ")}`);
+      if (Mx.promoted.length) bullet(`Promociona ${pluralize(Mx.promoted.length, "post orgánico", "posts orgánicos")}: ${Mx.promoted.slice(0, 3).map(p => p.code).join(", ")}`);
+      h3("Anuncios que más tiempo llevan activos");
+      Mx.adsByDays.slice(0, 3).forEach(ad => bullet(`[Meta Ads · Pauta] ${ad.code} · activo hace ${fmtDuration(ad.days)}${ad.versions > 1 ? ` · ${ad.versions} versiones` : ""}${ad.sustained ? " · se sostiene" : ""} · ${angleName(ad.angle)} · ${ad.destType}: ${hookOf(ad.titles[0] || ad.texts[0] || "")}`, { dot: accRgb(a) }));
+    } else para(adsCountText(a), { color: C.sec });
+    h2("Google Ads · Pauta", accRgb(a)); para("Sin datos: " + NO_SOURCE.google, { color: C.sec });
+    h2("LinkedIn Ads · Pauta", accRgb(a)); para("Sin datos: " + NO_SOURCE.linkedin, { color: C.sec });
+  }
+
+  /* 8. Insights */
+  newPage(); h1("Insights y recomendaciones");
+  lead("Lo que muestran los datos, punto por punto. Entre corchetes, el post (P) o anuncio (A) de donde sale cada conclusión.");
+  for (const [k, t] of INSIGHT_SECTIONS) { h2(t); const it = r.insights?.[k] || []; if (it.length) it.forEach(x => bullet(x)); else para(missing(k), { color: C.sec, size: 9.5 }); y += 2; }
+  h2(INSIGHT_DEFS.planSemana.title);
+  const plan = r.insights?.planSemana || [];
+  if (!plan.length) para(missing("planSemana"), { color: C.sec, size: 9.5 });
+  plan.forEach((p, i) => {
+    ensure(26); h3(`${i + 1}. ${p.titulo || "Pieza"}`);
+    if (p.gancho) para(`Gancho: ${p.gancho}`, { indent: 4, after: 0.5 });
+    if (p.formato) para(`Formato: ${p.formato}`, { indent: 4, after: 0.5 });
+    if (p.cta) para(`CTA: ${p.cta}`, { indent: 4, after: 0.5 });
+    if (p.porque) para(`Por qué: ${p.porque}`, { indent: 4, after: 3 });
+  });
+
+  /* 9. Próximos pasos */
+  newPage(); h1("Próximos pasos");
+  lead("Acciones sugeridas a partir del análisis, ordenadas por prioridad, para repartir en el equipo.");
+  const steps = r.insights?.proximosPasos || [];
+  if (steps.length) table(["Acción", "Área", "Prioridad", "Evidencia"], steps.map(x => [{ t: x.accion }, x.area, { t: x.prioridad, fill: x.prioridad === "Alta" ? C.coralSoft : null }, x.evidencia]), [70, 24, 22, CW - 116], { size: 9.5 });
+  else para(missing("proximosPasos"), { color: C.sec });
+
+  /* 10. Glosario */
+  newPage(); h1("Glosario"); lead("Los términos que usamos en este reporte, en pocas palabras.");
+  for (const [t, d] of GLOSSARY) { ensure(18); setF("bold", 12, C.violeta); doc.text(pdfClean(t), M, y + 5); y += 7.5; para(d, { after: 4 }); }
 
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
-    doc.setPage(i); setF("normal", 7.5, C.sec);
+    doc.setPage(i); setF("normal", 8.5, C.sec);
     doc.text(pdfClean(`Gaia Leads · Análisis de competencia${r.client ? " · " + r.client : ""}`), M, H - 8);
     doc.text(`${i} / ${pages}`, W - M, H - 8, { align: "right" });
   }
   const slug = s => pdfClean(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   doc.save(`analisis-competencia${r.client ? "-" + slug(r.client) : ""}-${new Date(r.createdAt).toISOString().slice(0, 10)}.pdf`);
+  return doc;
 }
-
 /* =====================================================================
    HISTORIAL
    ===================================================================== */
@@ -1980,7 +2752,7 @@ function openHistory() {
     : `<p class="muted">Todavía no hay análisis guardados.</p>`;
   $$("#histList [data-hopen]").forEach(b => b.addEventListener("click", () => {
     const r = LS.get("gaia_history", []).find(x => x.id === b.dataset.hopen); if (!r) return;
-    closeModals(); ADS_FILTER = { acc: null, proven: false, sort: "days" }; openReport(computeReport(r));
+    closeModals(); openReport(computeReport(r));
   }));
   $$("#histList [data-hdel]").forEach(b => b.addEventListener("click", () => { LS.set("gaia_history", LS.get("gaia_history", []).filter(x => x.id !== b.dataset.hdel)); openHistory(); }));
   $("#mHistory").classList.remove("hidden");
@@ -2044,7 +2816,7 @@ function buildDemo() {
     { slot: 0, name: "Academia Nexo", user: "academianexo", followers: 18400, domain: "academianexo.com", page: "Academia Nexo",
       themes: ["Calendario de contenidos para tu marca", "3 métricas que sí importan en Instagram", "Cómo escribir un buen brief", "Errores al delegar las redes", "Qué hace un community manager en un día", "Checklist para lanzar una campaña", "Caso real: cliente que duplicó consultas", "Herramientas gratis para diseñar posts"],
       tags: ["marketingdigital", "communitymanager", "cursosonline", "academianexo"],
-      hero: [{ format: "Carrusel", cap: "Plantilla GRATIS: calendario de contenidos para todo enero 📅 Guardalo y comentá CALENDARIO para recibirlo.", mult: 3.4, q: ["CALENDARIO", "CALENDARIO 🙏", "¿Sirve para marcas chicas?", "¿Lo tienen en Notion?"] }],
+      hero: [{ format: "Carrusel", cap: "Plantilla GRATIS: calendario de contenidos para todo enero 📅 Guardalo y comentá CALENDARIO para recibirlo.", mult: 2.6, q: ["CALENDARIO", "CALENDARIO 🙏", "¿Sirve para marcas chicas?", "¿Lo tienen en Notion?"] }],
       ads: [
         { days: 118, v: 3, t: ["Convertite en community manager en 12 semanas. Clases en vivo + práctica con marcas reales. Cupos limitados."], cta: "Más información", link: "https://academianexo.com/community-manager" },
         { days: 44, v: 1, t: ["Clase gratuita: cómo armar tu calendario de contenidos. Jueves 19 h por Zoom."], cta: "Registrarte", link: "https://academianexo.com/clase-gratis" },
@@ -2061,7 +2833,9 @@ function buildDemo() {
         { days: 95, v: 2, t: ["Clase abierta: tu primera página web en 60 minutos. Sin experiencia previa."], cta: "Registrarte", link: "https://codigoaustral.dev/clase-abierta" },
         { days: 61, v: 1, t: ["Data Analytics: aprendé SQL, Python y Power BI en 16 semanas."], cta: "Más información", link: "https://codigoaustral.dev/data-analytics" },
         { days: 30, v: 1, t: ["Hablá con un asesor y armá tu plan de estudio."], cta: "Enviar mensaje", link: "https://wa.me/5491100000001" },
-        { days: 9, v: 1, t: ["Black Friday: 50% off en la inscripción solo hasta el lunes."], cta: "Más información", link: "https://codigoaustral.dev/full-stack" }
+        { days: 9, v: 1, t: ["Black Friday: 50% off en la inscripción solo hasta el lunes."], cta: "Más información", link: "https://codigoaustral.dev/full-stack" },
+        // promociona el reel de Martín (mismo texto que el post): en el ejemplo ese post queda "Con pauta"
+        { days: 20, v: 2, t: ["De mozo a desarrollador en 9 meses: la historia de Martín 👨‍💻 Hoy trabaja en una fintech y nos cuenta cómo lo hizo."], cta: "Más información", link: "https://codigoaustral.dev/full-stack" }
       ], total: 64 },
     { slot: 2, name: "Lingua Viva", user: "linguaviva.online", followers: 27900, domain: "linguaviva.com", page: "Lingua Viva Idiomas",
       themes: ["Frases para tu primera entrevista en inglés", "Diferencias entre inglés británico y americano", "Cómo practicar speaking sin vergüenza", "Phrasal verbs del día a día", "Test de nivel en 2 minutos", "Series para aprender inglés", "Pronunciación que confunde", "Inglés para viajar"],
@@ -2071,12 +2845,15 @@ function buildDemo() {
         { days: 140, v: 3, t: ["Hablá inglés con confianza en 6 meses. Clases en vivo en grupos de 6. Test de nivel gratis."], cta: "Más información", link: "https://linguaviva.com/test-de-nivel" },
         { days: 75, v: 2, dyn: true, t: ["Inglés para tu trabajo: reuniones, mails y entrevistas.", "¿Te trabás al hablar en inglés? Practicá con profes nativos.", "Primer mes al 50%."], cta: "Registrarte", link: "" },
         { days: 33, v: 1, t: ["Portugués intensivo para el verano. Inicio 5 de enero."], cta: "Más información", link: "https://linguaviva.com/portugues" },
+        { days: 10, v: 1, t: ["10 errores que delatan que aprendiste inglés con el traductor 😅 ¿Cuántos cometés?"], cta: "Más información", link: "https://linguaviva.com/test-de-nivel" },
         { days: 15, v: 1, t: ["Escribinos y te armamos un plan a tu medida."], cta: "Enviar mensaje", link: "https://wa.me/5491100000002" }
       ], total: 41 },
     { slot: 3, name: "Escuela Brío", user: "escuelabrio", followers: 15300, domain: "escuelabrio.com", page: "Escuela Brío · Diseño UX/UI",
       themes: ["Antes y después de un rediseño", "Qué es UX y qué es UI", "Portfolio que consigue entrevistas", "Figma: atajos que te ahorran horas", "Investigación con usuarios en 1 día", "Cómo presentar un caso de estudio", "Errores de accesibilidad comunes", "Salida laboral en diseño"],
       tags: ["uxui", "disenoux", "figma", "escuelabrio"],
-      hero: [{ format: "Reel", cap: "Rediseñamos la app de un banco en 60 segundos ⚡ ¿Cuál preferís, la de antes o la nuestra?", mult: 3.8, plays: 96000, q: ["La nueva 100%", "¿Esto se aprende en el curso?", "¿Hay que saber dibujar?", "¿Cuánto dura la carrera?"] }],
+      hero: [{ format: "Reel", cap: "Rediseñamos la app de un banco en 60 segundos ⚡ ¿Cuál preferís, la de antes o la nuestra?", mult: 2.1, plays: 8500, q: ["La nueva 100%", "¿Esto se aprende en el curso?", "¿Hay que saber dibujar?", "¿Cuánto dura la carrera?"] },
+        // muy por encima de lo habitual y sin anuncio que coincida: en el ejemplo queda "Posible pauta"
+        { format: "Carrusel", cap: "El portfolio que le consiguió 5 entrevistas a Lucía en un mes: te mostramos cada pantalla 👀", mult: 4.2, q: ["¿Cuánto tardó en armarlo?", "¿Lo hizo en el curso?", "Increíble"] }],
       ads: [
         { days: 88, v: 2, t: ["Diseño UX/UI con proyectos reales para tu portfolio. 20 semanas. Inicio en marzo."], cta: "Más información", link: "https://escuelabrio.com/ux-ui" },
         { days: 21, v: 1, t: ["Workshop gratuito de Figma: diseñá tu primera pantalla."], cta: "Registrarte", link: "https://escuelabrio.com/workshop-figma" }
@@ -2116,17 +2893,37 @@ function buildDemo() {
       status: { ig: "ok", ads: "ok", li: d.slot === 1 ? "proximamente" : "sin-url" }, notes: []
     };
   });
-  const report = { id: "demo", createdAt: now, client: "Academia Nexo (ejemplo)", days: 30, adLimit: "30", doPosts: true, doAds: true, accounts, insights: null, insightsError: null, cost: 0, demo: true };
+  const report = { id: "demo", createdAt: now, client: "Academia Nexo (ejemplo)", days: 30, adLimit: "30", doPosts: true, doAds: true, accounts, insights: null, insightStatus: Object.fromEntries(INSIGHT_KEYS.map(k => [k, { status: "ok" }])), cost: 0, demo: true };
   computeReport(report);
   report.insights = {
+    resumen1min: {
+      hallazgos: [
+        "Los posts con más engagement del rubro tienen pauta: Código Austral y Lingua Viva promocionan justo sus mejores publicaciones [P1.1] [P2.1]. Sin pauta, lo que mejor funciona es el antes/después y los recursos descargables [P3.2] [P0.1].",
+        "Código Austral es quien más invierte: 64 anuncios activos y una beca del 40% con fecha límite que sostiene hace más de 5 meses [A1.1] [A1.2].",
+        "Nadie responde en contenido las preguntas que más se repiten en los comentarios: precio, cuotas y si sirve arrancando de cero [P1.1] [P2.1]."
+      ],
+      acciones: [
+        "Grabar una historia de alumno con nombre propio y promocionarla, como hacen Código Austral y Lingua Viva [P1.1] [A1.6].",
+        "Repetir el recurso descargable con palabra clave, que es nuestro mejor post orgánico [P0.1].",
+        "Probar un anuncio con beca y fecha de inicio, con 3 textos distintos para ver qué objeción pesa más [A1.1]."
+      ]
+    },
+    proximosPasos: [
+      { accion: "Grabar un reel de historia de alumno con nombre propio y promocionarlo", area: "Contenido", prioridad: "Alta", evidencia: "Es el post con más engagement del rubro y Código Austral lo pauta [P1.1] [A1.6]." },
+      { accion: "Lanzar un anuncio con beca y fecha límite para la cohorte de enero", area: "Pauta", prioridad: "Alta", evidencia: "Es el ángulo que más se sostiene en la competencia: 212 días y 4 versiones [A1.1]." },
+      { accion: "Armar respuestas rápidas sobre precio, cuotas y horarios para WhatsApp", area: "Comercial", prioridad: "Media", evidencia: "Son las preguntas más repetidas en comentarios [P1.1] [P2.1]." },
+      { accion: "Sumar a la landing del curso una sección de preguntas frecuentes sobre validez del certificado", area: "Web", prioridad: "Media", evidencia: "La duda aparece en varias cuentas y nadie la responde." },
+      { accion: "Publicar un carrusel de errores comunes del rubro", area: "Contenido", prioridad: "Baja", evidencia: "Lingua Viva lo usa y decidió promocionarlo [P2.1] [A2.5]." }
+    ],
+    angulos: {},
     contenidoQueFunciona: [
-      "Las historias de transformación con nombre propio son el contenido con más engagement de todo el nicho: el reel de Martín (de mozo a desarrollador) de Código Austral llegó a 214.000 reproducciones y 4,1x el promedio de su cuenta [P1.1].",
-      "Los carruseles de “errores” funcionan como gancho de identificación: Lingua Viva logró 3,2x su promedio con “10 errores que delatan que aprendiste inglés con el traductor”, y los comentarios son gente contando cuántos comete [P2.1].",
-      "El antes/después rápido es el formato ganador en diseño: “Rediseñamos la app de un banco en 60 segundos” de Escuela Brío duplicó con creces su promedio y abre una pregunta de opinión (¿cuál preferís?) que empuja comentarios [P3.1].",
-      "Tu mejor post es un recurso descargable con palabra clave en comentarios (CALENDARIO): 3,4x tu promedio [P0.1]. Es tu formato más fuerte y lo usás poco.",
-      "Los datos de salario/salida laboral generan debate: el carrusel de sueldos junior de Código Austral es su segundo mejor post, con preguntas sobre dólares e inglés [P1.2]."
+      "El antes/después rápido es el formato orgánico que mejor funciona en diseño: “Rediseñamos la app de un banco en 60 segundos” de Escuela Brío más que duplica su promedio y abre una pregunta de opinión (¿cuál preferís?) que empuja comentarios [P3.2].",
+      "Nuestro mejor post orgánico es un recurso descargable con palabra clave en comentarios (CALENDARIO): más del doble de nuestro promedio [P0.1]. Es nuestro formato más fuerte y lo usamos poco.",
+      "Los datos de salario y salida laboral generan debate: el carrusel de sueldos junior de Código Austral es su mejor post sin pauta, con preguntas sobre dólares e inglés [P1.2].",
+      "Ojo: los dos posts con más engagement del rubro (Código Austral [P1.1] y Lingua Viva [P2.1]) tienen pauta, así que no se toman como ejemplo orgánico."
     ],
     angulosYOfertas: [
+      "Qué eligieron promocionar: Código Austral pauta su reel de Martín (de mozo a desarrollador) [P1.1] [A1.6] y Lingua Viva su carrusel de errores [P2.1] [A2.5]. Es una señal de que esos contenidos les funcionaron en orgánico.",
       "Código Austral sostiene una beca del 40% con fecha límite (15/12) en dos anuncios: el dinámico que lleva 212 días con 4 versiones y el de becas con 160 días y 3 versiones [A1.1] [A1.2]. Es la señal más fuerte del nicho: urgencia + descuento + inicio con fecha.",
       "El anuncio dinámico de Código Austral prueba 4 promesas distintas (primer trabajo IT, cursar de noche, de cero a dev en 9 meses, mentorías) [A1.1]: están testeando qué objeción pesa más.",
       "Lingua Viva lidera con un test de nivel gratis como puerta de entrada y lleva 140 días activo con 3 versiones [A2.1]. Su dinámico manda a un formulario de Meta sin landing [A2.2].",
@@ -2136,18 +2933,18 @@ function buildDemo() {
     huecos: [
       "Nadie muestra testimonios de egresados en anuncios: los testimonios solo aparecen en orgánico [P1.1] y ninguno de los anuncios analizados los usa.",
       "Ninguna cuenta responde en contenido las objeciones de precio y cuotas, que aparecen en los comentarios de todas [P1.1] [P2.1].",
-      "Nadie usa formatos de comparación (curso vs. aprender solo, online vs. presencial), a pesar de que el antes/después funciona muy bien [P3.1].",
+      "Nadie usa formatos de comparación (curso vs. aprender solo, online vs. presencial), a pesar de que el antes/después funciona muy bien [P3.2].",
       "Tus competidores no hablan de empleabilidad con datos propios, salvo Código Austral [P1.2]: en marketing digital ese ángulo está libre."
     ],
     preguntasYObjeciones: [
       "Precio y formas de pago: “¿Cuánto cuesta?” y “¿Se puede pagar en cuotas?” se repiten en las 4 cuentas [P1.1] [P2.1].",
       "Tiempo: “¿Los horarios son flexibles? Trabajo de día” y “¿Las clases quedan grabadas?” [P1.1] [P2.1].",
-      "Nivel de entrada: “¿Sirve si arranco de cero?” y “¿Hay que saber dibujar?” [P1.1] [P3.1].",
+      "Nivel de entrada: “¿Sirve si arranco de cero?” y “¿Hay que saber dibujar?” [P1.1] [P3.2].",
       "Validez: “¿El certificado tiene validez oficial?” aparece en varias cuentas y nadie lo responde en un post."
     ],
     planSemana: [
       { titulo: "Historia de un alumno con nombre propio", gancho: "“De recepcionista a community manager en 12 semanas: lo que hizo Sofía” (mismo esquema que [P1.1])", formato: "Reel de 45–60 s con subtítulos", cta: "Comentá CM y te mandamos el programa", porque: "Es el formato con más engagement del nicho [P1.1] y en marketing digital nadie lo está haciendo." },
-      { titulo: "Nuevo recurso descargable con palabra clave", gancho: "“Plantilla gratis: 30 ideas de posts para enero”", formato: "Carrusel de 7 slides", cta: "Comentá IDEAS para recibirla", porque: "Repite tu mejor post [P0.1] (3,4x tu promedio)." },
+      { titulo: "Nuevo recurso descargable con palabra clave", gancho: "“Plantilla gratis: 30 ideas de posts para enero”", formato: "Carrusel de 7 slides", cta: "Comentá IDEAS para recibirla", porque: "Repite nuestro mejor post orgánico [P0.1]." },
       { titulo: "Carrusel de errores", gancho: "“7 errores que delatan que tus redes las maneja tu sobrino”", formato: "Carrusel", cta: "Guardalo y compartilo", porque: "Mismo mecanismo de identificación que [P2.1]." },
       { titulo: "Respuesta a objeciones de precio y tiempo", gancho: "“¿Cuánto cuesta y cuánto tiempo te lleva? Te lo decimos sin vueltas”", formato: "Reel hablado a cámara", cta: "Escribinos por WhatsApp", porque: "Son las preguntas más repetidas en comentarios [P1.1] [P2.1] y nadie las responde en contenido." },
       { titulo: "Anuncio con beca y fecha de inicio", gancho: "“Beca del 30% para la cohorte de enero, hasta el 20/12”", formato: "Anuncio dinámico con 3 textos (salida laboral / horarios / desde cero)", cta: "Más información → landing del curso", porque: "Es el ángulo que más tiempo sostiene Código Austral [A1.1] [A1.2]; probá las 3 objeciones como hacen ellos." }
@@ -2165,7 +2962,7 @@ function init() {
   $("#btnSettings").addEventListener("click", openSettings);
   $$("[data-open-settings]").forEach(b => b.addEventListener("click", openSettings));
   $("#btnHistory").addEventListener("click", openHistory);
-  $("#btnDemo").addEventListener("click", () => { ADS_FILTER = { acc: null, proven: false, sort: "days" }; openReport(buildDemo()); });
+  $("#btnDemo").addEventListener("click", () => openReport(buildDemo()));
   $("#btnCancel").addEventListener("click", async () => { $("#btnCancel").disabled = true; $("#btnCancel").textContent = "Cancelando…"; await cancelAnalysis(); $("#btnCancel").disabled = false; $("#btnCancel").textContent = "Cancelar"; });
   $("#btnSaveKeys").addEventListener("click", () => { setKeys($("#kApify").value.trim(), $("#kAnth").value.trim()); refreshBanner(); closeModals(); toast("Keys guardadas en este navegador."); });
   $("#btnClearKeys").addEventListener("click", () => { setKeys("", ""); $("#kApify").value = ""; $("#kAnth").value = ""; refreshBanner(); toast("Keys borradas."); });
